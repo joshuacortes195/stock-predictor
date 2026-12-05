@@ -1,0 +1,79 @@
+# every half hour: sends the team's new pitches (notes/proposals.json on team-notes) to my dashboard,
+# and brings back what i approved or skipped there, adding approved ones to notes/ideas.md
+name: Team sync
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: team-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: team-notes
+
+      # posts the pitches, then writes the decisions back into the notes
+      - name: sync pitches and decisions
+        env:
+          SHIP_URL: ${{ secrets.SHIP_URL }}
+          SHIP_SECRET: ${{ secrets.SHIP_SECRET }}
+          PROJECT: Stock predictor
+          KEY: ${{ github.event.repository.name }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, datetime, pathlib
+          path = pathlib.Path("notes/proposals.json")
+          if not path.exists():
+              print("no proposals yet"); raise SystemExit
+          items = json.loads(path.read_text() or "[]")
+          # the dashboard's sync function sits next to the ship log one
+          url = os.environ["SHIP_URL"].replace("/log-ship", "/proposals-sync")
+          body = json.dumps({"project": os.environ["PROJECT"], "key": os.environ["KEY"], "items": items}).encode()
+          req = urllib.request.Request(url, body, {"Authorization": "Bearer " + os.environ["SHIP_SECRET"], "Content-Type": "application/json"})
+          reply = json.load(urllib.request.urlopen(req, timeout=30))
+          print("new pitches sent:", reply.get("added"))
+          decided = {d["slug"]: d["status"] for d in reply.get("decisions", [])}
+          # marks each pitch with what i decided, and queues the approved ones once
+          ideas = pathlib.Path("notes/ideas.md")
+          text = ideas.read_text() if ideas.exists() else "# Ideas from Josh\n\n## Open\n"
+          today = datetime.date.today().isoformat()
+          changed = False
+          for p in items:
+              status = decided.get(p.get("id"))
+              if status and p.get("status") != status:
+                  p["status"] = status
+                  changed = True
+              if p.get("status") == "approved" and not p.get("queued"):
+                  text = text.rstrip("\n") + f"\n- [ ] {p['title']}: {p['pitch']} (team pitch `{p['id']}`, approved {today})\n"
+                  p["queued"] = True
+                  changed = True
+          if changed:
+              path.write_text(json.dumps(items, indent=2) + "\n")
+              ideas.write_text(text)
+              print("notes updated")
+          PY
+
+      # saves the notes under my name if anything changed
+      - name: commit
+        env:
+          GIT_AUTHOR_NAME: joshuacortes195
+          GIT_AUTHOR_EMAIL: 229831570+joshuacortes195@users.noreply.github.com
+          GIT_COMMITTER_NAME: joshuacortes195
+          GIT_COMMITTER_EMAIL: 229831570+joshuacortes195@users.noreply.github.com
+        run: |
+          git add notes
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -q -m "Synced pitch decisions from the dashboard"
+          git pull -q --rebase origin team-notes
+          git push -q origin HEAD:team-notes
