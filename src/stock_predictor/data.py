@@ -46,12 +46,15 @@ def get_sp500_constituents() -> list[dict[str, str]]:
         resp = requests.get(WIKI_SP500_URL, headers=_BROWSER_HEADERS, timeout=15)
         resp.raise_for_status()
         table = pd.read_html(io.StringIO(resp.text))[0]
+        # date added is kept so training only counts a stock once it actually joined the index
+        added = pd.to_datetime(table["Date added"], errors="coerce").dt.strftime("%Y-%m-%d")
         out = [
-            {"symbol": str(sym).replace(".", "-"), "name": str(name), "sector": str(sector)}
-            for sym, name, sector in zip(table["Symbol"], table["Security"], table["GICS Sector"])
+            {"symbol": str(sym).replace(".", "-"), "name": str(name), "sector": str(sector),
+             "date_added": None if pd.isna(d) else str(d)}
+            for sym, name, sector, d in zip(table["Symbol"], table["Security"], table["GICS Sector"], added)
         ]
     except Exception:
-        out = [{"symbol": t, "name": t, "sector": s} for t, s in _FALLBACK_TICKERS]
+        out = [{"symbol": t, "name": t, "sector": s, "date_added": None} for t, s in _FALLBACK_TICKERS]
     return sorted(out, key=lambda c: c["symbol"])
 
 
@@ -138,3 +141,29 @@ def fetch_recent_ohlcv(ticker: str, period: str = "9mo") -> pd.DataFrame:
     hist["date"] = pd.to_datetime(hist["date"]).dt.tz_localize(None)
     hist["Ticker"] = ticker.upper()
     return hist[["date", "Ticker", "open", "high", "low", "close", "volume"]]
+
+
+# recent daily prices for a whole list of tickers in one batched download, for weekly ranking
+def fetch_recent_panel(tickers: list[str], period: str = "2y") -> pd.DataFrame:
+    raw = yf.download(
+        tickers, period=period, group_by="ticker",
+        progress=False, auto_adjust=True, threads=True,
+    )
+    frames = []
+    for ticker in raw.columns.get_level_values(0).unique():
+        sub = raw[ticker].dropna(how="all")
+        if sub.empty:
+            continue
+        sub = sub.reset_index()
+        sub["Ticker"] = ticker
+        frames.append(sub)
+    if not frames:
+        raise ValueError("No price data came back for any ticker.")
+    panel = pd.concat(frames, ignore_index=True).rename(columns={
+        "Date": "date", "Open": "open", "High": "high",
+        "Low": "low", "Close": "close", "Volume": "volume",
+    })
+    panel["date"] = pd.to_datetime(panel["date"]).dt.tz_localize(None)
+    panel = panel[["date", "Ticker", "open", "high", "low", "close", "volume"]]
+    panel = panel.dropna(subset=["open", "close"])
+    return panel.sort_values(["Ticker", "date"]).reset_index(drop=True)

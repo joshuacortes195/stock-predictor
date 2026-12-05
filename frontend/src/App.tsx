@@ -4,6 +4,7 @@ import AuthPanel, { type User } from './AuthPanel'
 import AccountPanel from './AccountPanel'
 import Watchlist from './Watchlist'
 import ConfirmDialog from './ConfirmDialog'
+import RankCard from './RankCard'
 
 interface Signal {
   verdict: 'no_edge' | 'weak_up' | 'weak_down' | 'lean_up' | 'lean_down'
@@ -1065,6 +1066,9 @@ function App() {
             aria-busy={loading}
           >
             <StatsRow history={result.history} />
+
+            {/* the weekly ranker leads, the older direction calls sit underneath */}
+            <RankCard ticker={result.ticker} />
 
             {result.history.length > 1 && (
               <Card>

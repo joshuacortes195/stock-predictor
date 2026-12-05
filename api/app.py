@@ -10,6 +10,7 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 from collections import defaultdict, deque
 from pathlib import Path
@@ -24,8 +25,9 @@ from werkzeug.exceptions import NotFound
 from werkzeug.middleware.proxy_fix import ProxyFix
 from sklearn.linear_model import LogisticRegression
 
-from stock_predictor.data import fetch_market_context, fetch_recent_ohlcv, get_sp500_constituents
+from stock_predictor.data import fetch_market_context, fetch_recent_ohlcv, fetch_recent_panel, get_sp500_constituents
 from stock_predictor.features import FEATURE_COLUMNS, HORIZON_DAYS, latest_feature_row
+from stock_predictor.ranking import daily_features, latest_cross_section, rank_universe
 
 try:
     from . import sectors  # noqa: E402
@@ -40,6 +42,16 @@ MODELS = {
 }
 with open(ROOT / "models" / "metrics.json") as f:
     METRICS = json.load(f)
+
+# the weekly ranker (v2): ranks every s&p 500 stock against the others for the coming week
+RANKER_PATH = ROOT / "models" / "ranker.joblib"
+RANKER = joblib.load(RANKER_PATH) if RANKER_PATH.exists() else None
+RANKER_METRICS_PATH = ROOT / "models" / "ranker_metrics.json"
+RANKER_METRICS = json.loads(RANKER_METRICS_PATH.read_text()) if RANKER_METRICS_PATH.exists() else None
+# the whole s&p 500 gets ranked at once, then reused for 6 hours so lookups are instant
+RANKING_TTL_SECONDS = 6 * 60 * 60
+_ranking_cache: dict = {"value": None, "at": 0.0, "error": None}
+_ranking_lock = threading.Lock()
 
 HORIZON_LABELS = {"1d": "next trading day", "1w": "next week", "1m": "next month"}
 FORECAST_DAYS = {"1d": 5, "1w": 5, "1m": 21}
@@ -325,6 +337,52 @@ def forecast_path(history: pd.DataFrame, proba_up: float, horizon: str) -> list[
     return path
 
 
+# ranks the whole s&p 500 from fresh prices, the slow part (a minute or so) that the cache hides
+def _build_ranking():
+    constituents = get_sp500_constituents()
+    panel = _fetch_with_retry(lambda: fetch_recent_panel([c["symbol"] for c in constituents], period="2y"))
+    market = _fetch_with_retry(lambda: fetch_market_context(period="2y"))
+    ranked = rank_universe(RANKER, latest_cross_section(daily_features(panel, market), constituents))
+    names = {c["symbol"]: c["name"] for c in constituents}
+    return {
+        "as_of_date": str(ranked["date"].max().date()),
+        "total": int(len(ranked)),
+        "rows": [{
+            "ticker": r.Ticker, "name": names.get(r.Ticker, r.Ticker), "rank": int(r.rank),
+            "percentile": round(float(r.percentile), 4), "sector": str(r.sector), "reasons": list(r.reasons),
+        } for r in ranked.itertuples()],
+    }
+
+
+# refreshes the ranking when it's old, only one thread at a time does the work
+def _refresh_ranking() -> None:
+    if not _ranking_lock.acquire(blocking=False):
+        return
+    try:
+        if _ranking_cache["value"] is None or time.monotonic() - _ranking_cache["at"] > RANKING_TTL_SECONDS:
+            _ranking_cache["value"] = _build_ranking()
+            _ranking_cache["at"] = time.monotonic()
+            _ranking_cache["error"] = None
+    except Exception as e:  # noqa: BLE001, a failed refresh keeps serving the last good ranking
+        app.logger.exception("Ranking refresh failed")
+        _ranking_cache["error"] = str(e)
+    finally:
+        _ranking_lock.release()
+
+
+# the current ranking, kicking off a background refresh when it's missing or stale
+def _ranking():
+    stale = _ranking_cache["value"] is None or time.monotonic() - _ranking_cache["at"] > RANKING_TTL_SECONDS
+    if stale and RANKER is not None:
+        threading.Thread(target=_refresh_ranking, daemon=True).start()
+    return _ranking_cache["value"]
+
+
+# the server warms the ranking up as soon as it boots, so the first visitor doesn't wait
+if RANKER is not None and os.environ.get("RANK_WARMUP", "0") == "1":
+    threading.Thread(target=_refresh_ranking, daemon=True).start()
+
+
 @app.get("/api/health")
 def health():
     return jsonify({"status": "ok"})
@@ -339,6 +397,34 @@ def metrics():
 def tickers():
     constituents = _cached(_tickers_cache, TICKERS_TTL_SECONDS, get_sp500_constituents)
     return jsonify({"tickers": constituents})
+
+
+@app.get("/api/rank")
+def rank():
+    if _rate_limited(request.remote_addr or "unknown"):
+        return jsonify({"error": "Too many requests — try again in a minute."}), 429
+    if RANKER is None:
+        return jsonify({"error": "The weekly ranker isn't available."}), 503
+    ticker = request.args.get("ticker", "").strip().upper()
+    if ticker and not TICKER_RE.fullmatch(ticker):
+        return jsonify({"error": "Invalid ticker format — use symbols like AAPL, BRK-B, or ^GSPC."}), 400
+
+    ranking = _ranking()
+    # still building after a cold start, the page asks again in a few seconds
+    if ranking is None:
+        return jsonify({"status": "warming"}), 202
+
+    model = {
+        "trained_through": RANKER.train_end,
+        "holdout": (RANKER_METRICS or {}).get("results", {}).get((RANKER_METRICS or {}).get("selected_model"), {}).get("holdout"),
+    }
+    base = {"as_of_date": ranking["as_of_date"], "total": ranking["total"], "model": model}
+    if not ticker:
+        return jsonify({**base, "top": ranking["rows"][:20]})
+    row = next((r for r in ranking["rows"] if r["ticker"] == ticker), None)
+    if row is None:
+        return jsonify({**base, "ticker": ticker, "in_universe": False})
+    return jsonify({**base, **row, "in_universe": True})
 
 
 @app.get("/api/predict")

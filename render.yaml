@@ -17,4 +17,4 @@ services:
       - key: TRUST_PROXY
         value: "1" # trust X-Forwarded-For from Render's proxy
       - key: WEB_CONCURRENCY
-        value: "2"
+        value: "1" # one worker: each one ranks the whole s&p 500 in memory (~255 MB), two won't fit in 512 MB

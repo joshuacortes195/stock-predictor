@@ -9,6 +9,8 @@ RUN npm run build
 # Stage 2: Python serving image (Flask + models + built frontend)
 FROM python:3.14-slim
 WORKDIR /app
+# lightgbm needs the openmp runtime
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
 COPY requirements-serve.txt ./
 RUN pip install --no-cache-dir -r requirements-serve.txt
 COPY src/ src/
@@ -29,5 +31,6 @@ USER appuser
 
 # PORT=8080 is the adapter's default; Render overrides PORT at runtime.
 # WEB_CONCURRENCY: 1 on Lambda (one request per instance), 2 on Render.
-ENV PYTHONUNBUFFERED=1 PORT=8080
+# RANK_WARMUP: rank the s&p 500 in the background right after boot
+ENV PYTHONUNBUFFERED=1 PORT=8080 RANK_WARMUP=1
 CMD ["sh", "-c", "gunicorn --workers ${WEB_CONCURRENCY:-2} --threads 4 --timeout 120 --bind 0.0.0.0:${PORT} api.app:app"]

@@ -17,6 +17,10 @@ models/*
 !models/direction_model_1w.joblib
 !models/direction_model_1m.joblib
 !models/metrics.json
+!models/ranker.joblib
+!models/ranker_lagged.joblib
+!models/ranker_metrics.json
+!models/ranker_holdout_curve.csv
 
 # Secrets / local config
 .env

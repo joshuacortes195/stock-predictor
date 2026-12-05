@@ -1,0 +1,716 @@
+{
+  "trained_on": "2026-12-05",
+  "features": [
+    "r_5",
+    "r_21",
+    "r_63",
+    "r_126",
+    "r_252",
+    "mom_12_1",
+    "mom_6_1",
+    "vol_21",
+    "vol_63",
+    "down_vol_63",
+    "max_ret_21",
+    "dist_high_252",
+    "dist_low_252",
+    "sma_50",
+    "sma_200",
+    "rsi_14",
+    "vol_ratio_5_63",
+    "dollar_vol_63",
+    "beta_252",
+    "idio_vol_63",
+    "sector_rel_21",
+    "sector_rel_63",
+    "mkt_r_21",
+    "mkt_vol_21",
+    "vix_close",
+    "vix_chg_21",
+    "sector"
+  ],
+  "selection_rule": "highest after-cost Sharpe of the top-20 weekly portfolio, walk-forward on the selection years",
+  "selection_period": [
+    "2018-01-01",
+    "2024-01-01"
+  ],
+  "holdout_period_start": "2024-01-01",
+  "portfolio_rules": {
+    "stocks": 20,
+    "sector_cap": 8,
+    "keep_if_rank_within": 40,
+    "cost_bps_per_side": 5,
+    "refit_every_weeks": 26,
+    "trade": "Friday close ranking, buy Monday open, sell next Monday open"
+  },
+  "selected_model": "lgbm_blend",
+  "live_model": {
+    "train_start": "2013-04-05",
+    "train_end": "2026-11-20",
+    "rows": 280601
+  },
+  "lagged_check": {
+    "weeks": [
+      "2026-08-28",
+      "2026-09-04",
+      "2026-09-11",
+      "2026-09-18",
+      "2026-09-25",
+      "2026-10-02",
+      "2026-10-09",
+      "2026-10-16",
+      "2026-10-23",
+      "2026-10-30",
+      "2026-11-06",
+      "2026-11-13",
+      "2026-11-20"
+    ],
+    "ic": 0.057959304150433974
+  },
+  "results": {
+    "lgbm_regressor": {
+      "selection": {
+        "weeks": 313,
+        "date_range": [
+          "2018-01-05",
+          "2023-12-29"
+        ],
+        "ic_mean": 0.024839840403826426,
+        "ic_tstat": 2.1698039650907375,
+        "ic_positive_weeks": 0.536741214057508,
+        "top_minus_bottom_decile_weekly": 0.0031975162491474215,
+        "avg_turnover": 0.5480830670926518,
+        "portfolio": {
+          "total_return": 2.2356156122866495,
+          "annual_return": 0.2154057253435928,
+          "annual_volatility": 0.3309550075107653,
+          "sharpe": 0.7515773620126405,
+          "max_drawdown": -0.47627160812122404,
+          "weeks": 313
+        },
+        "portfolio_before_costs": {
+          "total_return": 2.8367197193864486,
+          "annual_return": 0.2503043183937561,
+          "annual_volatility": 0.33097044928126207,
+          "sharpe": 0.8374026880280515,
+          "max_drawdown": -0.4746545085171142,
+          "weeks": 313
+        },
+        "equal_weight_universe": {
+          "total_return": 1.017969788063021,
+          "annual_return": 0.12371647613383874,
+          "annual_volatility": 0.20211327236972296,
+          "sharpe": 0.6792315450515144,
+          "max_drawdown": -0.3663911334108084,
+          "weeks": 313
+        },
+        "beats_spy_weeks": 0.5207667731629393,
+        "spy": {
+          "total_return": 0.8951106272573255,
+          "annual_return": 0.11205071227457997,
+          "annual_volatility": 0.18835726916376286,
+          "sharpe": 0.6588506605260965,
+          "max_drawdown": -0.3179049605982214,
+          "weeks": 313
+        }
+      },
+      "holdout": {
+        "weeks": 151,
+        "date_range": [
+          "2024-01-05",
+          "2026-11-20"
+        ],
+        "ic_mean": 0.030749780361725897,
+        "ic_tstat": 2.1811280249058322,
+        "ic_positive_weeks": 0.5364238410596026,
+        "top_minus_bottom_decile_weekly": 0.004329560742295932,
+        "avg_turnover": 0.6135761589403974,
+        "portfolio": {
+          "total_return": 1.287807872050434,
+          "annual_return": 0.32976108667900306,
+          "annual_volatility": 0.27382948575847726,
+          "sharpe": 1.17801664865987,
+          "max_drawdown": -0.24613836061501138,
+          "weeks": 151
+        },
+        "portfolio_before_costs": {
+          "total_return": 1.5075790629265802,
+          "annual_return": 0.37243461269470135,
+          "annual_volatility": 0.27375775031266947,
+          "sharpe": 1.2942445192774386,
+          "max_drawdown": -0.2439184974383275,
+          "weeks": 151
+        },
+        "equal_weight_universe": {
+          "total_return": 0.5393005724482995,
+          "annual_return": 0.1601355395701105,
+          "annual_volatility": 0.1407759952671351,
+          "sharpe": 1.1271493416330984,
+          "max_drawdown": -0.17323513283863556,
+          "weeks": 151
+        },
+        "beats_spy_weeks": 0.5165562913907285,
+        "spy": {
+          "total_return": 0.6134301943104679,
+          "annual_return": 0.17907955382687746,
+          "annual_volatility": 0.16199621385814447,
+          "sharpe": 1.099181034455996,
+          "max_drawdown": -0.1967955735487844,
+          "weeks": 151
+        }
+      }
+    },
+    "lgbm_blend": {
+      "selection": {
+        "weeks": 313,
+        "date_range": [
+          "2018-01-05",
+          "2023-12-29"
+        ],
+        "ic_mean": 0.021681311772369982,
+        "ic_tstat": 1.9906705535530047,
+        "ic_positive_weeks": 0.5399361022364217,
+        "top_minus_bottom_decile_weekly": 0.002795217420493487,
+        "avg_turnover": 0.6075079872204472,
+        "portfolio": {
+          "total_return": 2.248184534808315,
+          "annual_return": 0.2161888287738305,
+          "annual_volatility": 0.26532907892874424,
+          "sharpe": 0.8686426133224615,
+          "max_drawdown": -0.4040170848232959,
+          "weeks": 313
+        },
+        "portfolio_before_costs": {
+          "total_return": 2.92462137924267,
+          "annual_return": 0.25501844294746157,
+          "annual_volatility": 0.2652085910657998,
+          "sharpe": 0.9878393897463069,
+          "max_drawdown": -0.4016236689503645,
+          "weeks": 313
+        },
+        "equal_weight_universe": {
+          "total_return": 1.017969788063021,
+          "annual_return": 0.12371647613383874,
+          "annual_volatility": 0.20211327236972296,
+          "sharpe": 0.6792315450515144,
+          "max_drawdown": -0.3663911334108084,
+          "weeks": 313
+        },
+        "beats_spy_weeks": 0.5143769968051118,
+        "spy": {
+          "total_return": 0.8951106272573255,
+          "annual_return": 0.11205071227457997,
+          "annual_volatility": 0.18835726916376286,
+          "sharpe": 0.6588506605260965,
+          "max_drawdown": -0.3179049605982214,
+          "weeks": 313
+        }
+      },
+      "holdout": {
+        "weeks": 151,
+        "date_range": [
+          "2024-01-05",
+          "2026-11-20"
+        ],
+        "ic_mean": 0.03114468003709143,
+        "ic_tstat": 2.4052871721469877,
+        "ic_positive_weeks": 0.5231788079470199,
+        "top_minus_bottom_decile_weekly": 0.00497568477411421,
+        "avg_turnover": 0.6582781456953641,
+        "portfolio": {
+          "total_return": 1.3302636605779417,
+          "annual_return": 0.3382079257051669,
+          "annual_volatility": 0.23195444599733836,
+          "sharpe": 1.3744157018781518,
+          "max_drawdown": -0.2393949989177544,
+          "weeks": 151
+        },
+        "portfolio_before_costs": {
+          "total_return": 1.5715421576449113,
+          "annual_return": 0.3843909127279781,
+          "annual_volatility": 0.2317284919924758,
+          "sharpe": 1.5227307950389735,
+          "max_drawdown": -0.23678275619373723,
+          "weeks": 151
+        },
+        "equal_weight_universe": {
+          "total_return": 0.5393005724482995,
+          "annual_return": 0.1601355395701105,
+          "annual_volatility": 0.1407759952671351,
+          "sharpe": 1.1271493416330984,
+          "max_drawdown": -0.17323513283863556,
+          "weeks": 151
+        },
+        "beats_spy_weeks": 0.5496688741721855,
+        "spy": {
+          "total_return": 0.6134301943104679,
+          "annual_return": 0.17907955382687746,
+          "annual_volatility": 0.16199621385814447,
+          "sharpe": 1.099181034455996,
+          "max_drawdown": -0.1967955735487844,
+          "weeks": 151
+        }
+      }
+    },
+    "lgbm_lambdarank": {
+      "selection": {
+        "weeks": 313,
+        "date_range": [
+          "2018-01-05",
+          "2023-12-29"
+        ],
+        "ic_mean": 0.011051090217183236,
+        "ic_tstat": 1.2895075956480944,
+        "ic_positive_weeks": 0.5175718849840255,
+        "top_minus_bottom_decile_weekly": 0.0016104898895065475,
+        "avg_turnover": 0.17412140575079874,
+        "portfolio": {
+          "total_return": 1.8018154290138524,
+          "annual_return": 0.18668376422711241,
+          "annual_volatility": 0.3957047208218615,
+          "sharpe": 0.6249677848840925,
+          "max_drawdown": -0.5284523045350296,
+          "weeks": 313
+        },
+        "portfolio_before_costs": {
+          "total_return": 1.9568247511654344,
+          "annual_return": 0.19734753646916992,
+          "annual_volatility": 0.39570085866145327,
+          "sharpe": 0.6476456728284868,
+          "max_drawdown": -0.527506096195751,
+          "weeks": 313
+        },
+        "equal_weight_universe": {
+          "total_return": 1.017969788063021,
+          "annual_return": 0.12371647613383874,
+          "annual_volatility": 0.20211327236972296,
+          "sharpe": 0.6792315450515144,
+          "max_drawdown": -0.3663911334108084,
+          "weeks": 313
+        },
+        "beats_spy_weeks": 0.5303514376996805,
+        "spy": {
+          "total_return": 0.8951106272573255,
+          "annual_return": 0.11205071227457997,
+          "annual_volatility": 0.18835726916376286,
+          "sharpe": 0.6588506605260965,
+          "max_drawdown": -0.3179049605982214,
+          "weeks": 313
+        }
+      },
+      "holdout": {
+        "weeks": 151,
+        "date_range": [
+          "2024-01-05",
+          "2026-11-20"
+        ],
+        "ic_mean": 0.012525036228077435,
+        "ic_tstat": 1.0457946954855504,
+        "ic_positive_weeks": 0.5231788079470199,
+        "top_minus_bottom_decile_weekly": 0.0025415595594950966,
+        "avg_turnover": 0.2039735099337748,
+        "portfolio": {
+          "total_return": 1.082640597104949,
+          "annual_return": 0.2874236743653522,
+          "annual_volatility": 0.339314361504241,
+          "sharpe": 0.9128396689732929,
+          "max_drawdown": -0.3022742982535094,
+          "weeks": 151
+        },
+        "portfolio_before_costs": {
+          "total_return": 1.146322716546102,
+          "annual_return": 0.3008466424005978,
+          "annual_volatility": 0.33937288868111587,
+          "sharpe": 0.9434284741005126,
+          "max_drawdown": -0.30171980107378504,
+          "weeks": 151
+        },
+        "equal_weight_universe": {
+          "total_return": 0.5393005724482995,
+          "annual_return": 0.1601355395701105,
+          "annual_volatility": 0.1407759952671351,
+          "sharpe": 1.1271493416330984,
+          "max_drawdown": -0.17323513283863556,
+          "weeks": 151
+        },
+        "beats_spy_weeks": 0.5099337748344371,
+        "spy": {
+          "total_return": 0.6134301943104679,
+          "annual_return": 0.17907955382687746,
+          "annual_volatility": 0.16199621385814447,
+          "sharpe": 1.099181034455996,
+          "max_drawdown": -0.1967955735487844,
+          "weeks": 151
+        }
+      }
+    },
+    "ridge": {
+      "selection": {
+        "weeks": 313,
+        "date_range": [
+          "2018-01-05",
+          "2023-12-29"
+        ],
+        "ic_mean": 0.021243174164058475,
+        "ic_tstat": 2.024800872382915,
+        "ic_positive_weeks": 0.5463258785942492,
+        "top_minus_bottom_decile_weekly": 0.0012584597734885163,
+        "avg_turnover": 0.4690095846645368,
+        "portfolio": {
+          "total_return": 1.2244489564530023,
+          "annual_return": 0.14205105138648366,
+          "annual_volatility": 0.2361011349639009,
+          "sharpe": 0.6823763938720223,
+          "max_drawdown": -0.3924376376627884,
+          "weeks": 313
+        },
+        "portfolio_before_costs": {
+          "total_return": 1.5740676657546588,
+          "annual_return": 0.1700866178448115,
+          "annual_volatility": 0.2360958693533537,
+          "sharpe": 0.7853389086539252,
+          "max_drawdown": -0.39094729756088975,
+          "weeks": 313
+        },
+        "equal_weight_universe": {
+          "total_return": 1.017969788063021,
+          "annual_return": 0.12371647613383874,
+          "annual_volatility": 0.20211327236972296,
+          "sharpe": 0.6792315450515144,
+          "max_drawdown": -0.3663911334108084,
+          "weeks": 313
+        },
+        "beats_spy_weeks": 0.5335463258785943,
+        "spy": {
+          "total_return": 0.8951106272573255,
+          "annual_return": 0.11205071227457997,
+          "annual_volatility": 0.18835726916376286,
+          "sharpe": 0.6588506605260965,
+          "max_drawdown": -0.3179049605982214,
+          "weeks": 313
+        }
+      },
+      "holdout": {
+        "weeks": 151,
+        "date_range": [
+          "2024-01-05",
+          "2026-11-20"
+        ],
+        "ic_mean": 0.0233615315684528,
+        "ic_tstat": 1.4796743982845086,
+        "ic_positive_weeks": 0.5827814569536424,
+        "top_minus_bottom_decile_weekly": 0.0026008193619057036,
+        "avg_turnover": 0.6026490066225165,
+        "portfolio": {
+          "total_return": 0.8365809164600784,
+          "annual_return": 0.2328702536813625,
+          "annual_volatility": 0.26366852039861954,
+          "sharpe": 0.9269658525738261,
+          "max_drawdown": -0.2711191943859538,
+          "weeks": 151
+        },
+        "portfolio_before_costs": {
+          "total_return": 1.009886599961133,
+          "annual_return": 0.27175498695211253,
+          "annual_volatility": 0.2636433107697718,
+          "sharpe": 1.0452655783963452,
+          "max_drawdown": -0.26789022005206187,
+          "weeks": 151
+        },
+        "equal_weight_universe": {
+          "total_return": 0.5393005724482995,
+          "annual_return": 0.1601355395701105,
+          "annual_volatility": 0.1407759952671351,
+          "sharpe": 1.1271493416330984,
+          "max_drawdown": -0.17323513283863556,
+          "weeks": 151
+        },
+        "beats_spy_weeks": 0.5298013245033113,
+        "spy": {
+          "total_return": 0.6134301943104679,
+          "annual_return": 0.17907955382687746,
+          "annual_volatility": 0.16199621385814447,
+          "sharpe": 1.099181034455996,
+          "max_drawdown": -0.1967955735487844,
+          "weeks": 151
+        }
+      }
+    },
+    "momentum_12_1": {
+      "selection": {
+        "weeks": 313,
+        "date_range": [
+          "2018-01-05",
+          "2023-12-29"
+        ],
+        "ic_mean": -0.005637182331884684,
+        "ic_tstat": -0.3873184298221144,
+        "ic_positive_weeks": 0.48242811501597443,
+        "top_minus_bottom_decile_weekly": -0.0020662060669981762,
+        "avg_turnover": 0.0608626198083067,
+        "portfolio": {
+          "total_return": 0.7284621737078827,
+          "annual_return": 0.09517477070645586,
+          "annual_volatility": 0.24693323961588215,
+          "sharpe": 0.4916206272706382,
+          "max_drawdown": -0.37886389423662337,
+          "weeks": 313
+        },
+        "portfolio_before_costs": {
+          "total_return": 0.7607909044889252,
+          "annual_return": 0.09855160486276748,
+          "annual_volatility": 0.24693253110306265,
+          "sharpe": 0.5041023259886194,
+          "max_drawdown": -0.378760180193092,
+          "weeks": 313
+        },
+        "equal_weight_universe": {
+          "total_return": 1.0178794313570467,
+          "annual_return": 0.12370811683997807,
+          "annual_volatility": 0.20204913249616882,
+          "sharpe": 0.6793402915415693,
+          "max_drawdown": -0.3660917955656483,
+          "weeks": 313
+        },
+        "beats_spy_weeks": 0.4984025559105431,
+        "spy": {
+          "total_return": 0.8951106272573255,
+          "annual_return": 0.11205071227457997,
+          "annual_volatility": 0.18835726916376286,
+          "sharpe": 0.6588506605260965,
+          "max_drawdown": -0.3179049605982214,
+          "weeks": 313
+        }
+      },
+      "holdout": {
+        "weeks": 151,
+        "date_range": [
+          "2024-01-05",
+          "2026-11-20"
+        ],
+        "ic_mean": 0.025742304143468866,
+        "ic_tstat": 1.4922225030993848,
+        "ic_positive_weeks": 0.5761589403973509,
+        "top_minus_bottom_decile_weekly": 0.002680766028903295,
+        "avg_turnover": 0.056291390728476824,
+        "portfolio": {
+          "total_return": 0.9517173940730017,
+          "annual_return": 0.2589576731275671,
+          "annual_volatility": 0.3148045034007319,
+          "sharpe": 0.8902956078311856,
+          "max_drawdown": -0.2860980175427822,
+          "weeks": 151
+        },
+        "portfolio_before_costs": {
+          "total_return": 0.9673261002833904,
+          "annual_return": 0.26241589169717616,
+          "annual_volatility": 0.31481210878139776,
+          "sharpe": 0.8990252461575274,
+          "max_drawdown": -0.28572842503900964,
+          "weeks": 151
+        },
+        "equal_weight_universe": {
+          "total_return": 0.5355684748946443,
+          "annual_return": 0.15916612356367565,
+          "annual_volatility": 0.14063686853501742,
+          "sharpe": 1.1221658029175532,
+          "max_drawdown": -0.17346226569962464,
+          "weeks": 151
+        },
+        "beats_spy_weeks": 0.5364238410596026,
+        "spy": {
+          "total_return": 0.6134301943104679,
+          "annual_return": 0.17907955382687746,
+          "annual_volatility": 0.16199621385814447,
+          "sharpe": 1.099181034455996,
+          "max_drawdown": -0.1967955735487844,
+          "weeks": 151
+        }
+      }
+    },
+    "short_term_reversal": {
+      "selection": {
+        "weeks": 313,
+        "date_range": [
+          "2018-01-05",
+          "2023-12-29"
+        ],
+        "ic_mean": 0.028617237479749168,
+        "ic_tstat": 2.4099933329873386,
+        "ic_positive_weeks": 0.5463258785942492,
+        "top_minus_bottom_decile_weekly": 0.003393588674032763,
+        "avg_turnover": 0.840894568690096,
+        "portfolio": {
+          "total_return": 1.5358337070627996,
+          "annual_return": 0.16718117650906428,
+          "annual_volatility": 0.3296471966183462,
+          "sharpe": 0.6378121853006566,
+          "max_drawdown": -0.620034133796987,
+          "weeks": 313
+        },
+        "portfolio_before_costs": {
+          "total_return": 2.2948228007450866,
+          "annual_return": 0.21907270591589345,
+          "annual_volatility": 0.3297355472694158,
+          "sharpe": 0.7700002363565784,
+          "max_drawdown": -0.6172842263613629,
+          "weeks": 313
+        },
+        "equal_weight_universe": {
+          "total_return": 1.017969788063021,
+          "annual_return": 0.12371647613383874,
+          "annual_volatility": 0.20211327236972296,
+          "sharpe": 0.6792315450515144,
+          "max_drawdown": -0.3663911334108084,
+          "weeks": 313
+        },
+        "beats_spy_weeks": 0.536741214057508,
+        "spy": {
+          "total_return": 0.8951106272573255,
+          "annual_return": 0.11205071227457997,
+          "annual_volatility": 0.18835726916376286,
+          "sharpe": 0.6588506605260965,
+          "max_drawdown": -0.3179049605982214,
+          "weeks": 313
+        }
+      },
+      "holdout": {
+        "weeks": 151,
+        "date_range": [
+          "2024-01-05",
+          "2026-11-20"
+        ],
+        "ic_mean": 0.01318107993968916,
+        "ic_tstat": 0.9883053745807242,
+        "ic_positive_weeks": 0.5364238410596026,
+        "top_minus_bottom_decile_weekly": 0.00046615525730497653,
+        "avg_turnover": 0.8536423841059603,
+        "portfolio": {
+          "total_return": 0.5163520442645262,
+          "annual_return": 0.1541500263088489,
+          "annual_volatility": 0.24607454993986425,
+          "sharpe": 0.7064855110712114,
+          "max_drawdown": -0.23036124069979835,
+          "weeks": 151
+        },
+        "portfolio_before_costs": {
+          "total_return": 0.7235333917050464,
+          "annual_return": 0.20619092391649696,
+          "annual_volatility": 0.24606331810974527,
+          "sharpe": 0.8862162974721474,
+          "max_drawdown": -0.21830121773832967,
+          "weeks": 151
+        },
+        "equal_weight_universe": {
+          "total_return": 0.5393005724482995,
+          "annual_return": 0.1601355395701105,
+          "annual_volatility": 0.1407759952671351,
+          "sharpe": 1.1271493416330984,
+          "max_drawdown": -0.17323513283863556,
+          "weeks": 151
+        },
+        "beats_spy_weeks": 0.5033112582781457,
+        "spy": {
+          "total_return": 0.6134301943104679,
+          "annual_return": 0.17907955382687746,
+          "annual_volatility": 0.16199621385814447,
+          "sharpe": 1.099181034455996,
+          "max_drawdown": -0.1967955735487844,
+          "weeks": 151
+        }
+      }
+    },
+    "low_volatility": {
+      "selection": {
+        "weeks": 313,
+        "date_range": [
+          "2018-01-05",
+          "2023-12-29"
+        ],
+        "ic_mean": -0.008833952237678194,
+        "ic_tstat": -0.5589032437812553,
+        "ic_positive_weeks": 0.5047923322683706,
+        "top_minus_bottom_decile_weekly": -0.0020056121454757113,
+        "avg_turnover": 0.07236421725239617,
+        "portfolio": {
+          "total_return": 0.8225836777272557,
+          "annual_return": 0.1048647083660652,
+          "annual_volatility": 0.1481125976112279,
+          "sharpe": 0.7492369223115144,
+          "max_drawdown": -0.277720383911801,
+          "weeks": 313
+        },
+        "portfolio_before_costs": {
+          "total_return": 0.8634137086437879,
+          "annual_return": 0.10893888687731423,
+          "annual_volatility": 0.1480754936957215,
+          "sharpe": 0.7742759867467908,
+          "max_drawdown": -0.276708190878435,
+          "weeks": 313
+        },
+        "equal_weight_universe": {
+          "total_return": 1.017969788063021,
+          "annual_return": 0.12371647613383874,
+          "annual_volatility": 0.20211327236972296,
+          "sharpe": 0.6792315450515144,
+          "max_drawdown": -0.3663911334108084,
+          "weeks": 313
+        },
+        "beats_spy_weeks": 0.49201277955271566,
+        "spy": {
+          "total_return": 0.8951106272573255,
+          "annual_return": 0.11205071227457997,
+          "annual_volatility": 0.18835726916376286,
+          "sharpe": 0.6588506605260965,
+          "max_drawdown": -0.3179049605982214,
+          "weeks": 313
+        }
+      },
+      "holdout": {
+        "weeks": 151,
+        "date_range": [
+          "2024-01-05",
+          "2026-11-20"
+        ],
+        "ic_mean": -0.014522255122077795,
+        "ic_tstat": -0.7450859898424884,
+        "ic_positive_weeks": 0.4768211920529801,
+        "top_minus_bottom_decile_weekly": -0.0027681299823596427,
+        "avg_turnover": 0.06920529801324503,
+        "portfolio": {
+          "total_return": 0.41564530847267833,
+          "annual_return": 0.12715674774325114,
+          "annual_volatility": 0.11336192119064967,
+          "sharpe": 1.1135134078195041,
+          "max_drawdown": -0.09818863430621316,
+          "weeks": 151
+        },
+        "portfolio_before_costs": {
+          "total_return": 0.4297345106820545,
+          "annual_return": 0.13100737235836268,
+          "annual_volatility": 0.11343774520161434,
+          "sharpe": 1.1429750213894976,
+          "max_drawdown": -0.09759775934922121,
+          "weeks": 151
+        },
+        "equal_weight_universe": {
+          "total_return": 0.5393005724482995,
+          "annual_return": 0.1601355395701105,
+          "annual_volatility": 0.1407759952671351,
+          "sharpe": 1.1271493416330984,
+          "max_drawdown": -0.17323513283863556,
+          "weeks": 151
+        },
+        "beats_spy_weeks": 0.45695364238410596,
+        "spy": {
+          "total_return": 0.6134301943104679,
+          "annual_return": 0.17907955382687746,
+          "annual_volatility": 0.16199621385814447,
+          "sharpe": 1.099181034455996,
+          "max_drawdown": -0.1967955735487844,
+          "weeks": 151
+        }
+      }
+    }
+  }
+}
