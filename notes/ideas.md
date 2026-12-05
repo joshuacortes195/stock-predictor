@@ -11,3 +11,5 @@ How to mark them:
 Big ideas can ship in pieces: ship the first useful piece, then leave the rest open with a note.
 
 ## Open
+- [ ] Try sector momentum in the ranker: Add how each stock's sector did over the last 3 months as a feature and test it on 2018 to 2023 under the usual rules. (team pitch `sector-momentum`, approved 2026-12-05)
+- [ ] Only swap a stock when the new pick is clearly better: Keep a holding unless the replacement ranks well above it, to cut trades that cost fees for little gain. This changes the portfolio rule, so it would be held for your go. (team pitch `turnover-aware`, approved 2026-12-05)

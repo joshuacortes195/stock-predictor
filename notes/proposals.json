@@ -1,4 +1,20 @@
 [
-  {"id": "sector-momentum", "title": "Try sector momentum in the ranker", "pitch": "Add how each stock's sector did over the last 3 months as a feature and test it on 2018 to 2023 under the usual rules.", "why": "Stocks tend to move with their sector, and the ranker can't see that yet.", "size": "small", "status": "new"},
-  {"id": "turnover-aware", "title": "Only swap a stock when the new pick is clearly better", "pitch": "Keep a holding unless the replacement ranks well above it, to cut trades that cost fees for little gain. This changes the portfolio rule, so it would be held for your go.", "why": null, "size": "medium", "status": "new"}
+  {
+    "id": "sector-momentum",
+    "title": "Try sector momentum in the ranker",
+    "pitch": "Add how each stock's sector did over the last 3 months as a feature and test it on 2018 to 2023 under the usual rules.",
+    "why": "Stocks tend to move with their sector, and the ranker can't see that yet.",
+    "size": "small",
+    "status": "approved",
+    "queued": true
+  },
+  {
+    "id": "turnover-aware",
+    "title": "Only swap a stock when the new pick is clearly better",
+    "pitch": "Keep a holding unless the replacement ranks well above it, to cut trades that cost fees for little gain. This changes the portfolio rule, so it would be held for your go.",
+    "why": null,
+    "size": "medium",
+    "status": "approved",
+    "queued": true
+  }
 ]
