@@ -1,0 +1,128 @@
+# when a finished change lands on an improve/ branch: merge it with main, run every check, and put it live
+# on its own, unless it touches something i want to look at first, then it waits and pings me
+name: Ship
+
+on:
+  push:
+    branches: ["improve/**"]
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "improve/ branch to put live, even if it touches the careful files"
+        required: true
+
+permissions:
+  contents: write
+
+# one ship at a time so two changes never race onto main
+concurrency:
+  group: ship
+  cancel-in-progress: false
+
+env:
+  GIT_AUTHOR_NAME: joshuacortes195
+  GIT_AUTHOR_EMAIL: 229831570+joshuacortes195@users.noreply.github.com
+  GIT_COMMITTER_NAME: joshuacortes195
+  GIT_COMMITTER_EMAIL: 229831570+joshuacortes195@users.noreply.github.com
+  BRANCH: ${{ inputs.branch || github.ref_name }}
+  FORCE: ${{ github.event_name == 'workflow_dispatch' }}
+
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      # squashes the branch onto main and works out whether it's safe to go live by itself
+      - name: merge
+        id: merge
+        run: |
+          git fetch origin "$BRANCH"
+          {
+            echo "title=$(git log -1 --format=%s "origin/$BRANCH")"
+            echo "body<<EOF_BODY"; git log -1 --format=%b "origin/$BRANCH"; echo "EOF_BODY"
+          } >> "$GITHUB_OUTPUT"
+          files=$(git diff --name-only "master...origin/$BRANCH")
+          echo "$files"
+          if [ -z "$files" ]; then echo "result=empty" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if ! git merge --squash "origin/$BRANCH"; then
+            git reset --hard -q
+            echo "result=conflict" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          careful=$(echo "$files" | grep -E '^(models/|data/|api/|\.github/|requirements|render\.yaml$|Dockerfile$)' || true)
+          if [ -n "$careful" ] && [ "$FORCE" != "true" ]; then
+            echo "result=waiting" >> "$GITHUB_OUTPUT"
+            { echo "careful<<EOF_C"; echo "$careful"; echo "EOF_C"; } >> "$GITHUB_OUTPUT"
+          else
+            echo "result=ready" >> "$GITHUB_OUTPUT"
+          fi
+
+      # the full test suite on the merged code
+      - name: checks
+        id: checks
+        if: steps.merge.outputs.result == 'ready' || steps.merge.outputs.result == 'waiting'
+        run: |
+          pip install -q -r requirements.txt
+          python -m pytest -q
+
+      # puts it live: one commit on main under my name, then the branch is cleaned up
+      - name: ship
+        if: steps.merge.outputs.result == 'ready'
+        env:
+          TITLE: ${{ steps.merge.outputs.title }}
+          BODY: ${{ steps.merge.outputs.body }}
+        run: |
+          git commit -q -m "$TITLE" -m "$BODY"
+          git push origin HEAD:master
+          git push origin --delete "$BRANCH"
+
+      # logs it on the dashboard and pings my phone
+      - name: tell the dashboard
+        if: always() && (steps.merge.outputs.result == 'ready' || steps.merge.outputs.result == 'waiting')
+        env:
+          SHIP_URL: ${{ secrets.SHIP_URL }}
+          SHIP_SECRET: ${{ secrets.SHIP_SECRET }}
+          TITLE: ${{ steps.merge.outputs.title }}
+          BODY: ${{ steps.merge.outputs.body }}
+          RESULT: ${{ steps.merge.outputs.result }}
+          CHECKS: ${{ steps.checks.outcome }}
+        run: |
+          if [ "$CHECKS" != "success" ]; then echo "checks failed, nothing to log"; exit 0; fi
+          [ "$RESULT" = "ready" ] && status=shipped || status=waiting
+          link="https://github.com/${GITHUB_REPOSITORY}/compare/master...${BRANCH}"
+          [ "$status" = "shipped" ] && link="https://github.com/${GITHUB_REPOSITORY}/commit/$(git rev-parse HEAD)"
+          jq -n --arg id "${GITHUB_REPOSITORY#*/}:$BRANCH" --arg project "Stock predictor" --arg title "$TITLE" --arg summary "$BODY" --arg status "$status" --arg link "$link" \
+            '{id:$id, project:$project, title:$title, summary:$summary, status:$status, link:$link}' |
+            curl -sf -X POST "$SHIP_URL" -H "Authorization: Bearer $SHIP_SECRET" -H "Content-Type: application/json" -d @- || echo "couldn't reach the dashboard"
+
+      # leaves a line in the team notes so the next run knows what happened to its branch
+      - name: note it
+        if: always()
+        env:
+          RESULT: ${{ steps.merge.outputs.result }}
+          CHECKS: ${{ steps.checks.outcome }}
+          CAREFUL: ${{ steps.merge.outputs.careful }}
+        run: |
+          case "$RESULT" in
+            ready) [ "$CHECKS" = "success" ] && line="shipped, it's live on master" || line="checks failed, not shipped (see the Ship run in Actions), fix it on the same branch" ;;
+            waiting) [ "$CHECKS" = "success" ] && line="checks pass, waiting for Josh because it touches: $(echo $CAREFUL)" || line="checks failed, fix it on the same branch" ;;
+            conflict) line="conflicts with master, rebase it on master and push again" ;;
+            *) line="no changes against master" ;;
+          esac
+          git reset --hard -q
+          git fetch -q origin team-notes || exit 0
+          git checkout -q -B team-notes origin/team-notes
+          mkdir -p notes
+          echo "- $(date -u +%Y-%m-%d\ %H:%M) UTC \`$BRANCH\`: $line" >> notes/ship-log.md
+          git add notes/ship-log.md
+          git commit -q -m "Ship log for $BRANCH"
+          git push -q origin team-notes
