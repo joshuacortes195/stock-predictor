@@ -1,0 +1,41 @@
+# once a month: retrains the up/down models on data up to today and swaps in a new ranker if it beats
+# the current one, then commits the models so render redeploys with them
+name: Refresh models
+
+on:
+  schedule:
+    - cron: "0 14 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # fresh prices for today's members and the ones that left
+      - run: python scripts/download_data.py
+      # the 1 day, 1 week and 1 month up/down models
+      - run: python scripts/train_model.py
+      # the weekly ranker, only replaced when the new one is better
+      - run: python scripts/refresh_models.py
+      # commits under my name so the history stays mine, render picks up the push
+      - name: commit models
+        env:
+          GIT_AUTHOR_NAME: joshuacortes195
+          GIT_AUTHOR_EMAIL: 229831570+joshuacortes195@users.noreply.github.com
+          GIT_COMMITTER_NAME: joshuacortes195
+          GIT_COMMITTER_EMAIL: 229831570+joshuacortes195@users.noreply.github.com
+        run: |
+          git add models/
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git commit -m "Monthly model refresh on data through $(date -u +%Y-%m-%d): up/down models retrained, $(cat data/refresh_note.txt)"
+          git push

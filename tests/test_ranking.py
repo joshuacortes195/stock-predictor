@@ -88,6 +88,57 @@ def test_stock_only_counts_after_joining_the_index():
     assert w.loc[w["Ticker"] == "T01", "date"].min() < pd.Timestamp("2021-01-04")
 
 
+def test_stock_drops_out_after_leaving_the_index():
+    """a stock that left the s&p 500 counts while it was in, and not after"""
+    panel, market, cons = _panel(n_days=400, n_tickers=6)
+    cons[0]["periods"] = [["2020-01-01", "2020-09-30"], ["2021-03-01", None]]
+    w = weekly_frame(daily_features(panel, market), cons)
+    d = w.loc[w["Ticker"] == "T00", "date"]
+    assert not d.between("2020-10-01", "2021-02-28").any()
+    assert (d <= "2020-09-30").any() and (d >= "2021-03-01").any()
+
+
+def test_membership_periods_merge_history_with_todays_list(tmp_path):
+    from stock_predictor.data import former_members, membership_periods
+
+    f = tmp_path / "h.csv"
+    f.write_text("ticker,start_date,end_date\nAAA,2000-01-03,\nBBB,2005-01-03,2015-06-01\n"
+                 "CCC,2010-01-04,\nBRK.B,2010-02-16,\nOLD,2001-01-02,2010-01-04\n")
+    current = [{"symbol": "AAA"}, {"symbol": "BRK-B"}, {"symbol": "NEW", "date_added": "2026-11-02"}]
+    p = membership_periods(current, f)
+    assert p["AAA"] == [["2000-01-03", None]]
+    assert p["BRK-B"] == [["2010-02-16", None]]
+    # gone from today's list, so it left after the file's last update
+    assert p["CCC"] == [["2010-01-04", "2015-06-01"]]
+    assert p["NEW"] == [["2026-11-02", None]]
+    assert former_members(p, "2013-01-01") == ["BBB", "CCC"]
+
+
+def test_daily_rows_label_the_next_five_trading_days(data):
+    """with every_day each trading day gets a row, labeled from the next open to the open 5 trading days after it"""
+    panel, market, cons, daily, _ = data
+    d = weekly_frame(daily, cons, every_day=True)
+    row = d[d["fwd_ret"].notna()].iloc[123]
+    p = panel[panel["Ticker"] == row["Ticker"]].set_index("date").sort_index()
+    after = p.index[p.index > row["date"]]
+    assert row["fwd_ret"] == pytest.approx(p["open"][after[5]] / p["open"][after[0]] - 1)
+    assert row["label_end"] == after[5]
+
+
+def test_training_only_uses_labels_known_that_night(data):
+    """a daily row only trains a model once its sell open has happened"""
+    from stock_predictor.ranking import train_rows_known_by
+
+    panel, market, cons, daily, _ = data
+    d = weekly_frame(daily, cons, every_day=True)
+    night = sorted(d["date"].unique())[300]
+    rows = train_rows_known_by(d, night)
+    assert (rows["label_end"] <= night).all()
+    days = sorted(d["date"].unique())
+    # the newest row it can use is the one whose 5 day trade ended right at that night's open
+    assert rows["date"].max() == days[days.index(night) - 6]
+
+
 def test_features_are_ranked_within_each_week(data):
     _, _, _, _, w = data
     week = w[w["date"] == w["date"].unique()[60]]

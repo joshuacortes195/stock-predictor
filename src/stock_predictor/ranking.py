@@ -142,31 +142,53 @@ SECTORS = [
 ]
 
 
-# sector and date added for each ticker, from the saved constituents list
-def _sector_map(constituents: list[dict]) -> tuple[dict, dict]:
+# sector and time in the index for each ticker, from the saved constituents list
+def _sector_map(constituents: list[dict]) -> tuple[dict, pd.DataFrame]:
     sectors = {c["symbol"]: (c.get("sector") if c.get("sector") in SECTORS else "Unknown") for c in constituents}
-    added = {c["symbol"]: pd.Timestamp(c["date_added"]) for c in constituents if c.get("date_added")}
-    return sectors, added
+    rows = []
+    for c in constituents:
+        # older lists only have a join date, which means in from then on
+        spans = c.get("periods") or [[c.get("date_added"), None]]
+        rows += [(c["symbol"], pd.Timestamp(s) if s else pd.Timestamp.min, pd.Timestamp(e) if e else pd.Timestamp.max)
+                 for s, e in spans]
+    return sectors, pd.DataFrame(rows, columns=["Ticker", "start", "end"])
 
 
-# the weekly training table: one row per stock per week, with features and next week's return
-def weekly_frame(daily: pd.DataFrame, constituents: list[dict]) -> pd.DataFrame:
-    sectors, added = _sector_map(constituents)
-    rebal = rebalance_dates(daily["date"])
+# keeps only the weeks each stock was actually in the s&p 500, so future winners don't sneak in early
+# and stocks that later got dropped still show up while they were in
+def _in_index(w: pd.DataFrame, spans: pd.DataFrame) -> pd.DataFrame:
+    m = w[["Ticker", "date"]].reset_index().merge(spans, on="Ticker", how="left")
+    known = m["start"].notna()
+    inside = ~known | ((m["date"] >= m["start"]) & (m["date"] <= m["end"]))
+    keep = m.loc[inside, "index"].unique()
+    return w.loc[w.index.isin(keep)]
+
+
+# trading days a daily row's label covers, about one week like the real trades
+HOLD_DAYS = 5
+
+
+# the training table: one row per stock per week (or per trading day with every_day), with features and
+# the return over the week that followed. the daily version is what lets the model learn something new every night
+def weekly_frame(daily: pd.DataFrame, constituents: list[dict], every_day: bool = False) -> pd.DataFrame:
+    sectors, spans = _sector_map(constituents)
+    days = pd.DatetimeIndex(sorted(daily["date"].unique()))
+    rebal = days if every_day else rebalance_dates(daily["date"])
     w = daily[daily["date"].isin(rebal)].sort_values(["Ticker", "date"]).copy()
 
-    # label: buy at the open after this ranking, sell at the open after the next one
-    nxt = pd.Series(rebal[1:], index=rebal[:-1])
+    # label: buy at the open after this ranking, sell at the open after the next one (a week of trading days later)
+    k = HOLD_DAYS if every_day else 1
+    nxt = pd.Series(rebal[k:], index=rebal[:-k])
     w["next_rebal"] = w["date"].map(nxt)
     gw = w.groupby("Ticker", sort=False)
-    next_date = gw["date"].shift(-1)
-    next_entry = gw["entry_open"].shift(-1)
+    next_date = gw["date"].shift(-k)
+    next_entry = gw["entry_open"].shift(-k)
     ok = next_date.eq(w["next_rebal"])
     w["fwd_ret"] = np.where(ok, next_entry / w["entry_open"] - 1, np.nan)
+    # the day the label is finally known: the open where the trade gets sold
+    w["label_end"] = w["next_rebal"].map(pd.Series(days[1:], index=days[:-1]))
 
-    # only count a stock once it was actually in the s&p 500, so future winners don't sneak in early
-    joined = pd.to_datetime(w["Ticker"].map(added))
-    w = w[joined.isna() | (w["date"] >= joined)]
+    w = _in_index(w, spans)
     # needs about 3 months of history before a stock can be ranked
     w = w[w["r_63"].notna()].copy()
     w["sector"] = w["Ticker"].map(sectors).fillna("Unknown")
@@ -318,23 +340,28 @@ def labeled_dates(w: pd.DataFrame) -> list[pd.Timestamp]:
     return sorted(w.loc[w["fwd_ret"].notna(), "date"].unique())
 
 
-# training rows allowed when predicting the week at position i: skips the week right before,
-# because its label (the open after this ranking) isn't known yet on ranking night
+# training rows whose result was already known on a given night. a row's label is only known once
+# its sell open has happened, so the week right before a ranking never sneaks into training
+def train_rows_known_by(t: pd.DataFrame, when: pd.Timestamp) -> pd.DataFrame:
+    return t[(t["label_end"] <= when) & t["target"].notna()]
+
+
+# training rows allowed when predicting the week at position i (i past the end means everything known)
 def train_rows_before(w: pd.DataFrame, dates: list, i: int) -> pd.DataFrame:
-    if i < 2:
-        return w.iloc[0:0]
-    return w[(w["date"] <= dates[i - 2]) & w["target"].notna()]
+    return train_rows_known_by(w, dates[i] if i < len(dates) else pd.Timestamp.max)
 
 
 # out of sample scores for every week from test_start on, refitting every refit_weeks with only older data
 def walk_forward_scores(w: pd.DataFrame, kind: str, test_start: str, refit_weeks: int = 26,
-                        train_weeks: int | None = None) -> pd.Series:
+                        train_weeks: int | None = None, train_on: pd.DataFrame | None = None) -> pd.Series:
+    # trains on train_on (like the daily table) when given, and always scores the weekly rows
+    t = w if train_on is None else train_on
     all_dates = sorted(w["date"].unique())
     test_idx = [i for i, d in enumerate(all_dates) if d >= pd.Timestamp(test_start)]
     out = pd.Series(np.nan, index=w.index)
     for b in range(0, len(test_idx), refit_weeks):
         block = test_idx[b:b + refit_weeks]
-        train = train_rows_before(w, all_dates, block[0])
+        train = train_rows_known_by(t, all_dates[block[0]])
         if train_weeks:
             train = train[train["date"] > all_dates[max(0, block[0] - train_weeks)]]
         model = RankerModel(kind=kind).fit(train)
@@ -465,12 +492,13 @@ class RetrainResult:
 # both get judged on the last check_weeks weeks, which neither one trained on, so the comparison is fair.
 # the winner is then refit on everything up to now so the live model always has the newest data.
 def retrain_and_compare(w: pd.DataFrame, champion_lagged: RankerModel | None, kind: str = "lgbm_blend",
-                        check_weeks: int = 13, stale_weeks: int = 26) -> RetrainResult:
+                        check_weeks: int = 13, stale_weeks: int = 26, train_on: pd.DataFrame | None = None) -> RetrainResult:
+    # trains on train_on (like the daily table) when given, and always checks on the weekly rows
+    t = w if train_on is None else train_on
     dates = labeled_dates(w)
     all_dates = sorted(w["date"].unique())
     check = dates[-check_weeks:]
-    start_i = all_dates.index(check[0])
-    lagged = RankerModel(kind=kind).fit(train_rows_before(w, all_dates, start_i))
+    lagged = RankerModel(kind=kind).fit(train_rows_known_by(t, check[0]))
     rows = w[w["date"].isin(check) & w["fwd_ret"].notna()]
     ch_ic = mean_ic(lagged, rows)
 
@@ -489,7 +517,7 @@ def retrain_and_compare(w: pd.DataFrame, champion_lagged: RankerModel | None, ki
                 promoted, reason = False, f"live IC {champ_ic:.4f} held off challenger {ch_ic:.4f}"
 
     # the version that trades: same recipe, trained on everything with a known label
-    live = RankerModel(kind=kind).fit(train_rows_before(w, all_dates, len(all_dates)))
+    live = RankerModel(kind=kind).fit(train_rows_known_by(t, pd.Timestamp.max))
     return RetrainResult(promoted, reason, ch_ic, champ_ic, [str(d.date()) for d in check], lagged, live)
 
 

@@ -32,11 +32,14 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
 
     # same model family the full backtest picked
-    kind = json.loads((ROOT / "models" / "ranker_metrics.json").read_text())["selected_model"]
+    metrics = json.loads((ROOT / "models" / "ranker_metrics.json").read_text())
+    kind = metrics["selected_model"]
+    # trains on a row per trading day when the backtest did, so it matches what was tested
+    every_day = metrics.get("training_rows") == "daily"
     champion = joblib.load(args.champion) if args.champion and Path(args.champion).exists() else None
 
-    w, _ = load_weekly()
-    rr = retrain_and_compare(w, champion, kind=kind)
+    w, _, d = load_weekly(every_day=every_day)
+    rr = retrain_and_compare(w, champion, kind=kind, train_on=d)
     joblib.dump(rr.live, out / "ranker.joblib")
     joblib.dump(rr.lagged, out / "ranker_lagged.joblib")
     result = {

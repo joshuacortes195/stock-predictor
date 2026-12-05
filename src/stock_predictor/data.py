@@ -10,6 +10,7 @@ scripts/download_data.py and the Flask API in api/app.py).
 from __future__ import annotations
 
 import io
+from pathlib import Path
 
 import pandas as pd
 import requests
@@ -167,3 +168,55 @@ def fetch_recent_panel(tickers: list[str], period: str = "2y") -> pd.DataFrame:
     panel = panel[["date", "Ticker", "open", "high", "low", "close", "volume"]]
     panel = panel.dropna(subset=["open", "close"])
     return panel.sort_values(["Ticker", "date"]).reset_index(drop=True)
+
+
+# ---------- index history, so training also sees the stocks that later left the s&p 500 ----------
+
+# every stretch each ticker spent in the s&p 500 since 1996, from github.com/fja05680/sp500 (MIT)
+HISTORY_CSV = Path(__file__).resolve().parents[2] / "data" / "sp500_history.csv"
+
+# yahoo's sector names, turned into the gics names wikipedia uses for current members
+YAHOO_TO_GICS = {
+    "Technology": "Information Technology", "Healthcare": "Health Care",
+    "Financial Services": "Financials", "Consumer Cyclical": "Consumer Discretionary",
+    "Consumer Defensive": "Consumer Staples", "Basic Materials": "Materials",
+    "Communication Services": "Communication Services", "Energy": "Energy",
+    "Industrials": "Industrials", "Real Estate": "Real Estate", "Utilities": "Utilities",
+}
+
+
+# each ticker's time in the index as [start, end] pairs (end None = still in), history file plus today's list
+def membership_periods(current: list[dict], history_path: Path = HISTORY_CSV) -> dict[str, list[list]]:
+    hist = pd.read_csv(history_path, dtype=str)
+    hist["ticker"] = hist["ticker"].str.replace(".", "-", regex=False)
+    last_update = max(hist["start_date"].max(), hist["end_date"].dropna().max())
+    now = {c["symbol"]: c for c in current}
+    periods: dict[str, list[list]] = {}
+    for t, s, e in hist[["ticker", "start_date", "end_date"]].itertuples(index=False):
+        e = None if pd.isna(e) else e
+        # still in according to the file but not on today's list, so it left after the file's last update
+        if e is None and t not in now:
+            e = last_update
+        periods.setdefault(t, []).append([s, e])
+    # joined after the file's last update
+    for t, c in now.items():
+        if not any(e is None for _, e in periods.get(t, [])):
+            periods.setdefault(t, []).append([c.get("date_added") or last_update, None])
+    return periods
+
+
+# tickers that were in the index at some point since `since` but aren't anymore
+def former_members(periods: dict[str, list[list]], since: str) -> list[str]:
+    return sorted(t for t, ps in periods.items()
+                  if all(e is not None for _, e in ps) and max(e for _, e in ps) >= since)
+
+
+# gics sector for tickers that aren't on wikipedia's list anymore, None when yahoo doesn't know it
+def lookup_sectors(tickers: list[str]) -> dict[str, str | None]:
+    out = {}
+    for t in tickers:
+        try:
+            out[t] = YAHOO_TO_GICS.get(yf.Ticker(t).get_info().get("sector"))
+        except Exception:  # noqa: BLE001, a dead ticker just has no sector
+            out[t] = None
+    return out
