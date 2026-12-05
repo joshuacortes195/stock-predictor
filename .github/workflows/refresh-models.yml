@@ -38,4 +38,6 @@ jobs:
           git add models/
           if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
           git commit -m "Monthly model refresh on data through $(date -u +%Y-%m-%d): up/down models retrained, $(cat data/refresh_note.txt)"
+          # picks up anything pushed while it was training, so the push doesn't get rejected
+          git pull --rebase
           git push
