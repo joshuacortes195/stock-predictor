@@ -72,3 +72,22 @@ All three beat the baseline on the selection years, A best by Sharpe, so I looke
 | A | 0.0341 | 1.266 | +27.4% | -23.9% |
 
 Verdict: gap features helped on 2018-2023 across the board (even the other two configs), and IC was a bit higher on the holdout too, but return, Sharpe and drawdown all came out worse there. Fails my "not worse on the holdout" bar, so not shipped, no branch pushed. 3 of 4 configs used, nothing changed after seeing the holdout. Same pattern as residual momentum: IC creeps up, portfolio results don't follow.
+
+## 2026-12-06: stronger regularization and fewer features (not shipped)
+Own research, no ideas were open. Idea: the ranker may be overfitting noise, so I tried smaller trees and dropping features. All runs lgbm_blend, walk forward from 2018, refit every 26 weeks, after cost 5 bps/side, only rows before 2024 for the selection runs. Data was refreshed again so the baseline moved a bit.
+
+| config | change | sel IC | sel Sharpe | ann return | max DD | turnover |
+|---|---|---|---|---|---|---|
+| baseline | none | 0.0246 | 0.629 | 15.2% | -39.4% | 0.654 |
+| A | num_leaves 7, min_child_samples 3000, 200 trees | 0.0297 | 0.750 | 15.1% | -35.4% | 0.573 |
+| B | drop the 4 market features | 0.0191 | 0.585 | 10.8% | -39.6% | 0.481 |
+| C | drop r_5, r_126, r_252, sma_50, dist_low_252 | 0.0211 | 0.602 | 14.4% | -40.1% | 0.605 |
+
+A won on IC, Sharpe, drawdown and turnover (return flat), so I looked at the holdout once, baseline vs A:
+
+| | holdout IC | Sharpe | ann return | max DD | turnover |
+|---|---|---|---|---|---|
+| baseline | 0.0292 | 1.128 | +23.9% | -21.1% | 0.668 |
+| A | 0.0218 | 0.980 | +20.2% | -23.8% | 0.585 |
+
+Verdict: B and C hurt, so the market features and the short/long return features do carry something. A looked good on 2018-2023 but lost on everything on the holdout, so it's not shipped and no branch was pushed. 3 of 4 configs used (didn't run D, A+B, since B was bad). Holdout looked at once, nothing adjusted after. Fourth run in a row where a selection win didn't carry over, which says the selection years are a noisy judge for small tweaks.
