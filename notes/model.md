@@ -34,3 +34,22 @@ C won the selection years, so I looked at the holdout once for baseline vs C:
 | C | 0.0327 | 1.337 | +28.1% | -20.6% | 0.369 |
 
 Verdict: less trading helps the cost bill a lot (turnover about halved) but it also holds stale picks, and on the holdout that gave up 4 points a year. IC doesn't change because scores are the same. Selection win didn't carry over, so by my rules it is not shipped. 4 of 4 configs used, no branch pushed, holdout not adjusted after. (My baseline selection Sharpe is 0.63 here vs 0.71 in the saved metrics because the data was refreshed since.)
+
+## 2026-12-06: residual (beta-adjusted) momentum (not shipped)
+Own research, no ideas were open. Idea: daily return minus beta_252 times market return, summed over the same windows as plain momentum (skip the last 21 days), ranked each week. beta is the one known at each close, so no look-ahead. All runs lgbm_blend, walk forward from 2018, refit every 26 weeks, after cost 5 bps/side, and I only fed the model rows before 2024 for the selection runs.
+
+| config | features added | sel IC | sel Sharpe | ann return | max DD |
+|---|---|---|---|---|---|
+| baseline | none | 0.0246 | 0.618 | 14.6% | -39.3% |
+| A | resid_mom_12_1 | 0.0232 | 0.667 | 16.9% | -39.8% |
+| B | resid_mom_6_1 | 0.0225 | 0.502 | 11.0% | -43.0% |
+| C | both | 0.0266 | 0.701 | 17.5% | -37.1% |
+
+C won on all four selection numbers, so I looked at the holdout once, baseline vs C:
+
+| | holdout IC | Sharpe | ann return | max DD |
+|---|---|---|---|---|
+| baseline | 0.0292 | 1.320 | +28.9% | -21.6% |
+| C | 0.0327 | 1.299 | +28.1% | -23.8% |
+
+Verdict: IC went up on the holdout but return, Sharpe and drawdown all came out slightly worse, so it didn't clear my "not worse on the holdout" bar. A and B alone were mixed (B clearly bad), so the C win may just be luck from two noisy features happening to agree. 4 of 4 configs used, holdout looked at once and nothing changed after. Not shipped, no branch pushed. Could be worth retrying with a different beta window, but that would need a fresh idea.
