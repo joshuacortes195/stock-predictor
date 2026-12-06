@@ -39,6 +39,7 @@
     "pitch": "Blend the lambdarank model's scores with the current regressor blend and test the mix on 2018 to 2023 under the usual rules, with fixed equal weights.",
     "why": "A model trained to order stocks may pick up different signal than one trained on return rank.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   }
 ]
