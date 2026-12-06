@@ -10,6 +10,7 @@ scripts/download_data.py and the Flask API in api/app.py).
 from __future__ import annotations
 
 import io
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -39,10 +40,33 @@ _FALLBACK_TICKERS = [
 ]
 
 
+# the same yahoo-style symbol check the api uses, so a bad cell on wikipedia never reaches a download
+TICKER_RE = re.compile(r"^\^?[A-Z0-9][A-Z0-9.\-=]{0,9}$")
+
+
+# keeps wikipedia's rows only when the symbol looks real and the index history knows it, or it joined
+# after the history file's last update (those are the new members the file can't list yet)
+def _trusted_constituents(rows: list[dict], history_path: Path) -> list[dict]:
+    rows = [r for r in rows if TICKER_RE.fullmatch(r["symbol"])]
+    if not history_path.exists():
+        return rows
+    hist = pd.read_csv(history_path, dtype=str)
+    known = set(hist["ticker"].str.replace(".", "-", regex=False))
+    last_update = max(hist["start_date"].max(), hist["end_date"].dropna().max())
+    kept = [r for r in rows if r["symbol"] in known or (r["date_added"] or "") > last_update]
+    # says what got dropped so a rename the history file hasn't caught up with shows in the logs
+    dropped = sorted({r["symbol"] for r in rows} - {r["symbol"] for r in kept})
+    if dropped:
+        print(f"left out of the s&p 500 list, not in the index history: {', '.join(dropped)}")
+    return kept
+
+
 def get_sp500_constituents() -> list[dict[str, str]]:
     """Current S&P 500 constituents from Wikipedia as
     [{symbol, name, sector}, ...], alphabetical by symbol (yfinance ticker
-    format). Sector is the GICS Sector Wikipedia tracks for index membership."""
+    format). Sector is the GICS Sector Wikipedia tracks for index membership.
+    Rows with a malformed symbol, or a symbol the index history has never seen
+    that didn't join after the history's last update, are dropped."""
     try:
         resp = requests.get(WIKI_SP500_URL, headers=_BROWSER_HEADERS, timeout=15)
         resp.raise_for_status()
@@ -54,6 +78,7 @@ def get_sp500_constituents() -> list[dict[str, str]]:
              "date_added": None if pd.isna(d) else str(d)}
             for sym, name, sector, d in zip(table["Symbol"], table["Security"], table["GICS Sector"], added)
         ]
+        out = _trusted_constituents(out, HISTORY_CSV)
     except Exception:
         out = [{"symbol": t, "name": t, "sector": s, "date_added": None} for t, s in _FALLBACK_TICKERS]
     return sorted(out, key=lambda c: c["symbol"])
