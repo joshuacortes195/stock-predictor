@@ -24,5 +24,13 @@
     "why": "Big gaps often come from earnings news, which the ranker can't see today.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "residual-momentum",
+    "title": "Add beta-adjusted (residual) momentum as a feature",
+    "pitch": "Add 12-1 and 6-1 momentum after removing each stock's market beta, ranked each week, and test on 2018 to 2023 under the usual rules.",
+    "why": "Raw momentum mixes in market moves, and the residual part is usually the cleaner signal.",
+    "size": "small",
+    "status": "new"
   }
 ]
