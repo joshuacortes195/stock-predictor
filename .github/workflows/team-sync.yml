@@ -1,4 +1,4 @@
-# every half hour: sends the team's new pitches (notes/proposals.json on team-notes) to my dashboard,
+# every half hour: sends the team's new pitches (notes/proposals.json on team-notes) and sunday reports (notes/reports/) to my dashboard,
 # and brings back what i approved or skipped there, adding approved ones to notes/ideas.md
 name: Team sync
 
@@ -62,6 +62,35 @@ jobs:
               path.write_text(json.dumps(items, indent=2) + "\n")
               ideas.write_text(text)
               print("notes updated")
+          PY
+
+      # sends the sunday research reports (notes/reports/<date>.md) to the dashboard, it only pushes my phone for new ones
+      - name: sync weekly reports
+        env:
+          SHIP_URL: ${{ secrets.SHIP_URL }}
+          SHIP_SECRET: ${{ secrets.SHIP_SECRET }}
+          PROJECT: Stock predictor
+          KEY: ${{ github.event.repository.name }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.request, pathlib
+          files = sorted(pathlib.Path("notes/reports").glob("*.md"))[-4:]
+          if not files:
+              print("no reports yet"); raise SystemExit
+          items = []
+          for f in files:
+              if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", f.stem):
+                  continue
+              lines = f.read_text().splitlines()
+              # the title is the first # line, the summary is the first plain paragraph under it
+              title = next((l[2:].strip() for l in lines if l.startswith("# ")), f"Week of {f.stem}")
+              body = "\n".join(l for l in lines if not l.startswith("# ")).strip()
+              summary = next((l.strip() for l in body.splitlines() if l.strip() and not l.lstrip().startswith(("#", "-", "*", "|", ">"))), None)
+              items.append({"id": f.stem, "title": title, "summary": summary, "body": body, "week_of": f.stem})
+          url = os.environ["SHIP_URL"].replace("/log-ship", "/report-sync")
+          data = json.dumps({"project": os.environ["PROJECT"], "key": os.environ["KEY"], "items": items}).encode()
+          req = urllib.request.Request(url, data, {"Authorization": "Bearer " + os.environ["SHIP_SECRET"], "Content-Type": "application/json"})
+          print("new reports sent:", json.load(urllib.request.urlopen(req, timeout=30)).get("added"))
           PY
 
       # saves the notes under my name if anything changed
