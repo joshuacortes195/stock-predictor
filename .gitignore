@@ -1,0 +1,6 @@
+# the team notes branch only holds notes, never dependencies, builds or compiled python
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.DS_Store
