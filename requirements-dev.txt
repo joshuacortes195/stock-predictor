@@ -1,0 +1,6 @@
+# Notebook-only extras (EDA and the modeling walkthrough in notebooks/).
+# Nothing in CI, the scripts or the API needs these.
+-r requirements.txt
+matplotlib==3.11.0
+seaborn==0.13.2
+jupyterlab==4.6.1

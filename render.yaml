@@ -18,3 +18,5 @@ services:
         value: "1" # trust X-Forwarded-For from Render's proxy
       - key: WEB_CONCURRENCY
         value: "1" # one worker: each one ranks the whole s&p 500 in memory (~255 MB), two won't fit in 512 MB
+      - key: CORS_ORIGINS
+        value: https://stock-predictor-o9e2.onrender.com # only the live site, not the localhost dev origins the api allows by default

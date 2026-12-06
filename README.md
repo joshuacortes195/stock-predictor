@@ -193,6 +193,7 @@ stock-predictor/
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+# pip install -r requirements-dev.txt   # only for the notebooks (jupyterlab, matplotlib, seaborn)
 
 python scripts/download_data.py     # ~30s, fetches data/raw/sp500_panel.csv via yfinance
 python scripts/train_model.py       # features + CV model selection + holdout eval, saves models/
@@ -214,7 +215,8 @@ the Werkzeug debugger off (opt back in with `FLASK_DEBUG=1`), validates the
 ticker against a strict Yahoo-symbol pattern before any upstream fetch,
 restricts CORS to the Vite dev origin (override with `CORS_ORIGINS`),
 rate-limits per IP, and returns generic errors instead of tracebacks.
-Dependencies are pinned in `requirements.txt` and audited with `pip-audit`.
+Dependencies are pinned in `requirements.txt` (notebook extras in
+`requirements-dev.txt`) and audited with `pip-audit`.
 
 Accounts live in `data/app.db` (SQLite, created on first run alongside a
 0600 session-signing key at `data/.secret_key`; both gitignored), or in
