@@ -53,3 +53,22 @@ C won on all four selection numbers, so I looked at the holdout once, baseline v
 | C | 0.0327 | 1.299 | +28.1% | -23.8% |
 
 Verdict: IC went up on the holdout but return, Sharpe and drawdown all came out slightly worse, so it didn't clear my "not worse on the holdout" bar. A and B alone were mixed (B clearly bad), so the C win may just be luck from two noisy features happening to agree. 4 of 4 configs used, holdout looked at once and nothing changed after. Not shipped, no branch pushed. Could be worth retrying with a different beta window, but that would need a fresh idea.
+
+## 2026-12-06: overnight gap features (not shipped)
+Own research, no ideas were open. Idea: overnight gap = open / previous close - 1, as a rough earnings news proxy. It's known at that day's open so a Friday close ranking can use it. Features are ranked each week like the others. All runs lgbm_blend, walk forward from 2018, refit every 26 weeks, after cost 5 bps/side, only rows before 2024.
+
+| config | features added | sel IC | sel Sharpe | ann return | max DD | turnover |
+|---|---|---|---|---|---|---|
+| baseline | none | 0.0219 | 0.559 | 12.6% | -41.7% | 0.644 |
+| A | gap_mean_21, gap_mean_63 | 0.0231 | 0.655 | 16.3% | -38.4% | 0.644 |
+| B | abs gap max 63, abs gap mean 63 | 0.0242 | 0.643 | 15.8% | -40.8% | 0.647 |
+| C | all four | 0.0234 | 0.644 | 15.7% | -40.7% | 0.637 |
+
+All three beat the baseline on the selection years, A best by Sharpe, so I looked at the holdout once for baseline vs A:
+
+| | holdout IC | Sharpe | ann return | max DD |
+|---|---|---|---|---|
+| baseline | 0.0327 | 1.345 | +30.2% | -22.4% |
+| A | 0.0341 | 1.266 | +27.4% | -23.9% |
+
+Verdict: gap features helped on 2018-2023 across the board (even the other two configs), and IC was a bit higher on the holdout too, but return, Sharpe and drawdown all came out worse there. Fails my "not worse on the holdout" bar, so not shipped, no branch pushed. 3 of 4 configs used, nothing changed after seeing the holdout. Same pattern as residual momentum: IC creeps up, portfolio results don't follow.
