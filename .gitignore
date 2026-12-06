@@ -35,5 +35,3 @@ dist/
 # OS / editor
 .DS_Store
 
-# Claude Code local settings (machine-specific, not shared)
-.claude/
