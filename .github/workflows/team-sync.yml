@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: team-notes
 
@@ -43,19 +43,32 @@ jobs:
           req = urllib.request.Request(url, body, {"Authorization": "Bearer " + os.environ["SHIP_SECRET"], "Content-Type": "application/json"})
           reply = json.load(urllib.request.urlopen(req, timeout=30))
           print("new pitches sent:", reply.get("added"))
-          decided = {d["slug"]: d["status"] for d in reply.get("decisions", [])}
+          # only the dashboard decides, a status written into proposals.json itself never counts
+          decided = {d["slug"]: d for d in reply.get("decisions", []) if isinstance(d, dict) and d.get("slug")}
+
+          # one line of plain text, cut to the same lengths the dashboard keeps
+          def flat(value, limit):
+              return " ".join(str(value or "").split())[:limit]
+
           # marks each pitch with what i decided, and queues the approved ones once
           ideas = pathlib.Path("notes/ideas.md")
           text = ideas.read_text() if ideas.exists() else "# Ideas from Josh\n\n## Open\n"
           today = datetime.date.today().isoformat()
           changed = False
           for p in items:
-              status = decided.get(p.get("id"))
+              if not isinstance(p, dict):
+                  continue
+              d = decided.get(p.get("id")) if isinstance(p.get("id"), str) else None
+              status = d.get("status") if d else None
               if status and p.get("status") != status:
                   p["status"] = status
                   changed = True
-              if p.get("status") == "approved" and not p.get("queued"):
-                  text = text.rstrip("\n") + f"\n- [ ] {p['title']}: {p['pitch']} (team pitch `{p['id']}`, approved {today})\n"
+              slug = flat(d["slug"], 80) if d else ""
+              if status == "approved" and not p.get("queued") and f"team pitch `{slug}`" not in text:
+                  # the wording i approved on the dashboard wins over whatever the json says now
+                  title = flat(d.get("title") or p.get("title"), 160)
+                  pitch = flat(d.get("pitch") or p.get("pitch"), 1200)
+                  text = text.rstrip("\n") + f"\n- [ ] {title}: {pitch} (team pitch `{slug}`, approved {today})\n"
                   p["queued"] = True
                   changed = True
           if changed:
