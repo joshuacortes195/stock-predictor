@@ -12,6 +12,9 @@ on:
       branch:
         description: "improve/ branch to put live, even if it touches the careful files"
         required: true
+      sha:
+        description: "the commit that was approved, the ship stops if the branch has moved since"
+        required: false
 
 # no token at all unless a job asks for one
 permissions: {}
@@ -28,6 +31,7 @@ env:
   GIT_COMMITTER_EMAIL: 229831570+joshuacortes195@users.noreply.github.com
   BRANCH: ${{ inputs.branch || github.ref_name }}
   FORCE: ${{ github.event_name == 'workflow_dispatch' }}
+  EXPECT_SHA: ${{ inputs.sha }}
   PYTHONDONTWRITEBYTECODE: "1"
   # files a branch can never add or change, even when i force it: compiled python, pickles, native libs, pytest hooks
   REFUSE_RE: '(\.pyc$|(^|/)__pycache__/|(^|/)conftest\.py$|\.so$|\.joblib$|\.pkl$)'
@@ -69,6 +73,8 @@ jobs:
           [[ "$BRANCH" =~ ^improve/[A-Za-z0-9._/-]+$ ]] || { echo "odd characters in the branch name"; exit 1; }
           git fetch -q origin "refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
           sha=$(git rev-parse "origin/$BRANCH")
+          # a go from the dashboard is for one exact commit, anything pushed after it needs a new go
+          if [ -n "$EXPECT_SHA" ] && [ "$sha" != "$EXPECT_SHA" ]; then echo "the branch moved after it was approved"; exit 1; fi
           base=$(git rev-parse HEAD)
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "base=$base" >> "$GITHUB_OUTPUT"
@@ -226,6 +232,6 @@ jobs:
             touches="Touches: $(printf '%s' "$CAREFUL" | paste -sd ',' - | sed 's/,/, /g')"
             if [ -n "$summary" ]; then summary=$(printf '%s\n\n%s' "$summary" "$touches"); else summary=$touches; fi
           fi
-          jq -n --arg id "${GITHUB_REPOSITORY#*/}:$BRANCH" --arg project "Stock predictor" --arg title "$title" --arg summary "$summary" --arg status "$status" --arg link "$link" \
-            '{id:$id, project:$project, title:$title, summary:$summary, status:$status, link:$link}' |
+          jq -n --arg id "${GITHUB_REPOSITORY#*/}:$BRANCH" --arg project "Stock predictor" --arg title "$title" --arg summary "$summary" --arg status "$status" --arg link "$link" --arg sha "$ref" \
+            '{id:$id, project:$project, title:$title, summary:$summary, status:$status, link:$link, sha:$sha}' |
             curl -sf -X POST "$SHIP_URL" -H "Authorization: Bearer $SHIP_SECRET" -H "Content-Type: application/json" -d @- || echo "couldn't reach the dashboard"

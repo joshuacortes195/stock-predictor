@@ -7,8 +7,10 @@ on:
     - cron: "7,37 * * * *"
   workflow_dispatch:
 
+# contents to write the notes, actions to start a ship i approved
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: team-sync
@@ -105,6 +107,26 @@ jobs:
           req = urllib.request.Request(url, data, {"Authorization": "Bearer " + os.environ["SHIP_SECRET"], "Content-Type": "application/json"})
           print("new reports sent:", json.load(urllib.request.urlopen(req, timeout=30)).get("added"))
           PY
+
+      # starts the ship for every waiting change i tapped go on, pinned to the exact commit i was shown
+      - name: ship what i approved
+        env:
+          SHIP_URL: ${{ secrets.SHIP_URL }}
+          SHIP_SECRET: ${{ secrets.SHIP_SECRET }}
+          KEY: ${{ github.event.repository.name }}
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url="${SHIP_URL%/log-ship}/ships-approved"
+          reply=$(jq -n --arg key "$KEY" '{key:$key}' | curl -sf -X POST "$url" -H "Authorization: Bearer $SHIP_SECRET" -H "Content-Type: application/json" -d @-) || { echo "couldn't reach the dashboard"; exit 0; }
+          echo "$reply" | jq -c '.go[]?' | while read -r row; do
+            branch=$(jq -r .branch <<<"$row")
+            sha=$(jq -r .sha <<<"$row")
+            # only plain improve/ branch names and full commit ids get through
+            [[ "$branch" =~ ^improve/[A-Za-z0-9._/-]+$ && "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "skipping a bad entry"; continue; }
+            gh workflow run ship.yml -R "$REPO" --ref main -f branch="$branch" -f sha="$sha"
+            echo "started the ship for $branch"
+          done
 
       # saves the notes under my name if anything changed
       - name: commit
