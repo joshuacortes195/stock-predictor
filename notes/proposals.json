@@ -16,5 +16,13 @@
     "size": "medium",
     "status": "approved",
     "queued": true
+  },
+  {
+    "id": "overnight-gap-features",
+    "title": "Add overnight gap features as an earnings proxy",
+    "pitch": "Add the average overnight gap and the biggest gap over the last 21 and 63 days as ranked features, and test them on 2018 to 2023 under the usual rules.",
+    "why": "Big gaps often come from earnings news, which the ranker can't see today.",
+    "size": "small",
+    "status": "new"
   }
 ]
