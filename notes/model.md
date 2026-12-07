@@ -141,3 +141,15 @@ More seeds got steadily better on everything, so I picked B and looked at the ho
 | B | 0.0342 | 1.341 | +30.0% | -22.5% |
 
 Verdict: won on the selection years and the holdout, small but consistent, and it's the kind of gain that makes sense (less noise, no new features). Shipped. 2 of 4 configs used, nothing adjusted after the holdout. Cost is 5x training time. Test checks the model counts and seeds. Touches only src/stock_predictor/ranking.py and tests, so the ship workflow will probably hold it for you like the up-day-share one. Branch: improve/seed-bagging.
+
+## 2026-12-07: sector-neutral targets in the blend (not shipped)
+Own research, no ideas were open. Idea: the blend only trains on whole-market rank targets, so part of what it learns is just which sector is hot. I added models trained on the return rank within each sector (and the risk adjusted version of that) and averaged week ranks with fixed equal weights. lgbm params unchanged, walk forward from 2018, refit every 26 weeks, after cost 5 bps/side, rows before 2024 only. Data was refreshed so the baseline moved.
+
+| config | mix | sel IC | sel Sharpe | ann return | max DD |
+|---|---|---|---|---|---|
+| baseline | return + risk (current blend) | 0.0240 | 0.642 | 15.6% | -40.4% |
+| A | baseline + sector-neutral return | 0.0219 | 0.621 | 15.5% | -41.3% |
+| B | all four targets | 0.0189 | 0.589 | 13.4% | -37.6% |
+| C | the two sector-neutral models only | 0.0120 | 0.585 | 12.4% | -38.5% |
+
+Verdict: nothing beat the baseline on the selection years (B had a smaller drawdown but lower IC, Sharpe and return), and the more sector-neutral weight, the lower the IC. So the sector tilt is part of the signal. Holdout never looked at, 3 configs used, nothing shipped, no branch pushed.
