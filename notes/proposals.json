@@ -51,5 +51,13 @@
     "why": "The trees use random row and column sampling, so one seed's picks carry some noise that averaging should smooth out.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "skew-feature",
+    "title": "Try return skew and per-risk momentum on top of up-day share",
+    "pitch": "After up-day share ships, retest 63-day return skew alone as the next feature, since it had the best selection Sharpe but flat IC. Compare against the new baseline on 2018 to 2023 only, with 2 configs.",
+    "why": "It might be a real lottery-stock signal that the other features hide.",
+    "size": "small",
+    "status": "new"
   }
 ]

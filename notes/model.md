@@ -103,3 +103,23 @@ Idea from the list (approved pitch). I added the pairwise lambdarank model as a 
 | C | lambdarank alone | 0.0071 | 0.466 | 11.7% | -57.2% |
 
 Verdict: nothing beat the baseline on the selection years, and the more weight lambdarank got the worse IC, Sharpe and drawdown got. So I never looked at the holdout. 3 configs used (A, B, plus lambdarank alone as a reference), nothing shipped, no branch pushed. Lambdarank with 5 coarse grades just seems to throw away information the regressors keep.
+
+## 2026-12-07: share of up days as a steadiness feature (shipped to improve/up-day-share)
+Own research, both open ideas (gap features, residual momentum) were already tested and ruled out on 2026-12-06, so I marked them done without rerunning (holdout already used once for each). New idea: price-only quality proxies. up_frac_126 = share of positive daily returns over 126 days, sharpe_mom_12_1 = 12-1 momentum divided by 252-day vol, ret_skew_63 = 63-day return skew. All ranked each week. lgbm_blend, walk forward from 2018, refit every 26 weeks, after cost 5 bps/side, rows before 2024 only. Data was refreshed so the baseline moved.
+
+| config | features added | sel IC | sel Sharpe | ann return | max DD | turnover |
+|---|---|---|---|---|---|---|
+| baseline | none | 0.0257 | 0.630 | 15.2% | -42.4% | 0.642 |
+| A | up_frac_126 | 0.0274 | 0.694 | 17.4% | -39.3% | 0.647 |
+| B | sharpe_mom_12_1 | 0.0260 | 0.651 | 16.1% | -40.1% | 0.637 |
+| C | ret_skew_63 | 0.0255 | 0.780 | 19.7% | -39.3% | 0.645 |
+| D | A + B + C | 0.0225 | 0.613 | 14.8% | -39.0% | 0.638 |
+
+A beat the baseline on all four selection numbers (C had a higher Sharpe but IC was flat, and all three together lost, so I read C as noise). I picked A and looked at the holdout once:
+
+| | holdout IC | Sharpe | ann return | max DD |
+|---|---|---|---|---|
+| baseline | 0.0342 | 1.306 | +30.2% | -22.8% |
+| A | 0.0344 | 1.557 | +36.2% | -22.7% |
+
+Verdict: A also won on the holdout, so I shipped it. 4 of 4 configs used, nothing adjusted after the holdout. Worth keeping in mind that D lost, so the gain is probably specific to up_frac_126 and not a general steadiness effect. Added one test for the feature values (the look-ahead test covers it too). Branch: improve/up-day-share, touches only src and tests.
