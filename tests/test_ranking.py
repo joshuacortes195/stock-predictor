@@ -221,3 +221,15 @@ def test_backtest_skips_weeks_without_results(data):
     bt = backtest(w, "s", n=3, sector_cap=3)
     assert bt["date"].max() < w["date"].max()
     assert set(bt["date"]) == set(w.loc[w["fwd_ret"].notna(), "date"])
+
+
+def test_blend_trains_one_pair_per_seed(data):
+    """n_seeds copies of both models get trained, and one seed is the old two model blend"""
+    w = data[4]
+    five = RankerModel(kind="lgbm_blend", n_seeds=5).fit(w)
+    one = RankerModel(kind="lgbm_blend", n_seeds=1).fit(w)
+    assert len(five.model) == 10 and len(one.model) == 2
+    s = five.score(w)
+    assert np.nanmin(s) >= -0.5 and np.nanmax(s) <= 0.5
+    assert len({m.get_params()['random_state'] for m in five.model}) == 5
+    assert one.model[0].get_params()['random_state'] == 42

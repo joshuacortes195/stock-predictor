@@ -25,6 +25,9 @@ STOCK_FEATURES = [
     "sector_rel_21", "sector_rel_63",
 ]
 # market mood, the same for every stock in a week, lets the trees learn what works in calm vs scary markets
+# seeds the blend averages over (the first one is the old single seed)
+BLEND_SEEDS = [42, 1, 2, 3, 4]
+
 MARKET_FEATURES = ["mkt_r_21", "mkt_vol_21", "vix_close", "vix_chg_21"]
 FEATURES = STOCK_FEATURES + MARKET_FEATURES + ["sector"]
 
@@ -229,9 +232,11 @@ class RankerModel:
     train_end: str | None = None
     n_train_rows: int = 0
     model: object = None
+    # the blend trains this many copies with different random seeds and averages them
+    n_seeds: int = 5
 
     # builds the untrained model for this kind
-    def _new(self):
+    def _new(self, seed: int = 42):
         if self.kind == "ridge":
             from sklearn.linear_model import Ridge
             return Ridge(alpha=10.0)
@@ -240,7 +245,7 @@ class RankerModel:
         params = dict(
             n_estimators=300, learning_rate=0.03, num_leaves=15, min_child_samples=1000,
             subsample=0.7, subsample_freq=1, colsample_bytree=0.7, reg_lambda=10.0,
-            random_state=42, verbose=-1, n_jobs=-1,
+            random_state=seed, verbose=-1, n_jobs=-1,
         )
         if self.kind == "lgbm_lambdarank":
             return lgb.LGBMRanker(objective="lambdarank", lambdarank_truncation_level=50, **params)
@@ -265,10 +270,14 @@ class RankerModel:
         X, y = self._matrix(df), df["target"]
         if self.kind == "lgbm_blend":
             # the second model learns the risk adjusted version of the same week
-            second = self._new()
-            second.fit(X, df["target_risk"].fillna(0.0))
-            self.model.fit(X, y)
-            self.model = (self.model, second)
+            # (several seeds so the random row and column sampling averages out)
+            models = []
+            for seed in BLEND_SEEDS[:max(1, self.n_seeds)]:
+                first, second = self._new(seed), self._new(seed)
+                first.fit(X, y)
+                second.fit(X, df["target_risk"].fillna(0.0))
+                models += [first, second]
+            self.model = tuple(models)
         elif self.kind == "lgbm_lambdarank":
             # lambdarank wants whole number grades, so each week's stocks are split into 5 buckets
             grade = np.clip(((df["target"] + 0.5) * 5).astype(int), 0, 4)
@@ -284,10 +293,10 @@ class RankerModel:
     def score(self, df: pd.DataFrame) -> np.ndarray:
         X = self._matrix(df)
         if self.kind == "lgbm_blend":
-            # each model's scores become ranks within their week, then the two ranks get averaged
+            # each model's scores become ranks within their week, then all the ranks get averaged
             by = df["date"].to_numpy()
             ranks = [pd.Series(m.predict(X), index=df.index).groupby(by).rank(pct=True) for m in self.model]
-            return np.asarray((ranks[0] + ranks[1]) / 2 - 0.5, dtype=float)
+            return np.asarray(sum(ranks) / len(ranks) - 0.5, dtype=float)
         return np.asarray(self.model.predict(X), dtype=float)
 
     # the three features that pushed each stock's score up the most, in plain words
@@ -296,9 +305,9 @@ class RankerModel:
             contrib = self._matrix(df).to_numpy() * self.model.coef_
             names = list(self._matrix(df).columns)
         elif self.kind == "lgbm_blend":
-            # both models' pushes, averaged
+            # every model's pushes, averaged
             X = self._matrix(df)
-            contrib = sum(m.predict(X, pred_contrib=True)[:, :-1] for m in self.model) / 2
+            contrib = sum(m.predict(X, pred_contrib=True)[:, :-1] for m in self.model) / len(self.model)
             names = self.features
         else:
             contrib = self.model.predict(self._matrix(df), pred_contrib=True)[:, :-1]
