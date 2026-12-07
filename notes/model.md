@@ -91,3 +91,15 @@ A won on IC, Sharpe, drawdown and turnover (return flat), so I looked at the hol
 | A | 0.0218 | 0.980 | +20.2% | -23.8% | 0.585 |
 
 Verdict: B and C hurt, so the market features and the short/long return features do carry something. A looked good on 2018-2023 but lost on everything on the holdout, so it's not shipped and no branch was pushed. 3 of 4 configs used (didn't run D, A+B, since B was bad). Holdout looked at once, nothing adjusted after. Fourth run in a row where a selection win didn't carry over, which says the selection years are a noisy judge for small tweaks.
+
+## 2026-12-07: add the lambdarank model to the blend (not shipped)
+Idea from the list (approved pitch). I added the pairwise lambdarank model as a third model and averaged week ranks with fixed equal weights. All runs walk forward from 2018, refit every 26 weeks, after cost 5 bps/side, only rows before 2024. Data was refreshed, so the baseline moved a bit.
+
+| config | mix | sel IC | sel Sharpe | ann return | max DD |
+|---|---|---|---|---|---|
+| baseline | lgbm_blend (2 regressors) | 0.0239 | 0.612 | 14.6% | -40.7% |
+| A | half blend, half lambdarank | 0.0187 | 0.517 | 13.1% | -49.0% |
+| B | three models, 1/3 each | 0.0223 | 0.526 | 13.3% | -48.2% |
+| C | lambdarank alone | 0.0071 | 0.466 | 11.7% | -57.2% |
+
+Verdict: nothing beat the baseline on the selection years, and the more weight lambdarank got the worse IC, Sharpe and drawdown got. So I never looked at the holdout. 3 configs used (A, B, plus lambdarank alone as a reference), nothing shipped, no branch pushed. Lambdarank with 5 coarse grades just seems to throw away information the regressors keep.
