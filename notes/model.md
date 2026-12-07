@@ -165,3 +165,23 @@ Own research, no ideas were open (seed-bagging was still unmarked, I marked it d
 | C | 8 years | 0.0210 | 0.530 | 12.5% | -43.1% |
 
 Verdict: every weighting lost on everything and the shorter the half life the worse it got, so the old years are worth keeping at full weight. Holdout never looked at, 3 of 4 configs used, nothing shipped, no branch pushed. Code reverted.
+
+## 2026-12-07: smoothing scores over past weeks (not shipped)
+Own research, no ideas were open and both waiting branches (up-day-share, seed-bagging) are still held for Josh. Idea: cut pointless turnover by smoothing each stock's weekly blend score with its own scores from the last weeks (a stock only moves up the list if it keeps scoring well). Portfolio rules untouched, this only changes the score. I trained the walk forward blend once (master code, refit every 26 weeks, after cost 5 bps/side, rows before 2024 for selection) and applied the smoothing on top, so all configs share the same model scores.
+
+| config | smoothing | sel IC | sel Sharpe | ann return | max DD | turnover |
+|---|---|---|---|---|---|---|
+| baseline | none | 0.0239 | 0.670 | 16.4% | -39.0% | 0.647 |
+| A | 0.7 this week + 0.3 last week | 0.0253 | 0.678 | 15.7% | -37.9% | 0.494 |
+| B | 0.5 / 0.5 | 0.0241 | 0.716 | 16.9% | -37.2% | 0.444 |
+| C | plain mean of last 3 weeks | 0.0271 | 0.806 | 19.6% | -38.3% | 0.336 |
+| D | 0.3 this week + 0.7 last week | 0.0210 | 0.736 | 17.0% | -34.4% | 0.462 |
+
+C won on all the selection numbers and halved turnover, so I looked at the holdout once, baseline vs C:
+
+| | holdout IC | Sharpe | ann return | max DD | turnover |
+|---|---|---|---|---|---|
+| baseline | 0.0312 | 1.337 | +29.6% | -22.2% | 0.675 |
+| C | 0.0220 | 1.235 | +27.0% | -20.0% | 0.341 |
+
+Verdict: smaller drawdown and half the trading, but IC, Sharpe and return all came out lower on the holdout, so it fails my "not worse on the holdout" bar. 4 of 4 configs used, nothing adjusted after. Not shipped, no branch pushed. It also would have needed past weeks' scores in the live ranking path, so it's not a free change. Same pattern as the last few: a selection win that doesn't carry over.
