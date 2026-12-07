@@ -221,3 +221,13 @@ def test_backtest_skips_weeks_without_results(data):
     bt = backtest(w, "s", n=3, sector_cap=3)
     assert bt["date"].max() < w["date"].max()
     assert set(bt["date"]) == set(w.loc[w["fwd_ret"].notna(), "date"])
+
+
+def test_up_day_share_counts_only_the_last_126_days(data):
+    """up_frac_126 is the share of positive daily returns over the trailing 126 days"""
+    _, _, _, daily, _ = data
+    one = daily[daily["Ticker"] == "T00"].reset_index(drop=True)
+    i = 300
+    window = one["ret"].iloc[i - 125:i + 1]
+    assert one["up_frac_126"].iloc[i] == pytest.approx((window > 0).mean())
+    assert one["up_frac_126"].iloc[:125].isna().all()
