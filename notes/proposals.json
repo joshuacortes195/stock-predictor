@@ -50,7 +50,8 @@
     "pitch": "Train the blend with 3 or 5 different random seeds each refit and average the week ranks, then test on 2018 to 2023 under the usual rules.",
     "why": "The trees use random row and column sampling, so one seed's picks carry some noise that averaging should smooth out.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "skew-feature",
