@@ -59,5 +59,13 @@
     "why": "It might be a real lottery-stock signal that the other features hide.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "blend-weight-risk",
+    "title": "Test a 2 to 1 weighting of return and risk models",
+    "pitch": "Weight the return-rank model and risk-adjusted model 2 to 1 (and 1 to 2) instead of equal, and test on 2018 to 2023 only with 2 configs.",
+    "why": "The two models may not be equally useful, and the weights have never been checked.",
+    "size": "small",
+    "status": "new"
   }
 ]

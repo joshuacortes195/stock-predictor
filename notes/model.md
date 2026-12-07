@@ -123,3 +123,21 @@ A beat the baseline on all four selection numbers (C had a higher Sharpe but IC 
 | A | 0.0344 | 1.557 | +36.2% | -22.7% |
 
 Verdict: A also won on the holdout, so I shipped it. 4 of 4 configs used, nothing adjusted after the holdout. Worth keeping in mind that D lost, so the gain is probably specific to up_frac_126 and not a general steadiness effect. Added one test for the feature values (the look-ahead test covers it too). Branch: improve/up-day-share, touches only src and tests.
+
+## 2026-12-07: average the blend over several seeds (shipped to improve/seed-bagging)
+Own research, no ideas were open (this was my own pitch `seed-bagging`, still marked new, I built it under the ensembling direction). Idea: the trees sample rows and columns at random, so I trained the blend with several seeds each refit and averaged the week ranks (each seed gets both the return and risk models). lgbm_blend, walk forward from 2018, refit every 26 weeks, after cost 5 bps/side, rows before 2024 for selection. Baseline is current master (without up_frac_126, which is waiting on its own branch). Seeds 42, 1, 2, 3, 4.
+
+| config | seeds | sel IC | sel Sharpe | ann return | max DD |
+|---|---|---|---|---|---|
+| baseline | 1 (42) | 0.0217 | 0.568 | 13.0% | -41.3% |
+| A | 3 | 0.0246 | 0.590 | 13.9% | -40.6% |
+| B | 5 | 0.0249 | 0.622 | 15.0% | -40.6% |
+
+More seeds got steadily better on everything, so I picked B and looked at the holdout once:
+
+| | holdout IC | Sharpe | ann return | max DD |
+|---|---|---|---|---|
+| baseline | 0.0302 | 1.264 | +28.6% | -23.0% |
+| B | 0.0342 | 1.341 | +30.0% | -22.5% |
+
+Verdict: won on the selection years and the holdout, small but consistent, and it's the kind of gain that makes sense (less noise, no new features). Shipped. 2 of 4 configs used, nothing adjusted after the holdout. Cost is 5x training time. Test checks the model counts and seeds. Touches only src/stock_predictor/ranking.py and tests, so the ship workflow will probably hold it for you like the up-day-share one. Branch: improve/seed-bagging.
