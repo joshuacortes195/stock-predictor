@@ -68,5 +68,13 @@
     "why": "The two models may not be equally useful, and the weights have never been checked.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "drawdown-feature",
+    "title": "Add distance from 252-day high as a feature",
+    "pitch": "Add how far each stock is below its 252-day high and below its 63-day high, ranked each week, and test on 2018 to 2023 only with 2 configs.",
+    "why": "Stocks near their highs tend to keep outperforming, and the ranker may not see this directly.",
+    "size": "small",
+    "status": "new"
   }
 ]

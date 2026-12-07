@@ -153,3 +153,15 @@ Own research, no ideas were open. Idea: the blend only trains on whole-market ra
 | C | the two sector-neutral models only | 0.0120 | 0.585 | 12.4% | -38.5% |
 
 Verdict: nothing beat the baseline on the selection years (B had a smaller drawdown but lower IC, Sharpe and return), and the more sector-neutral weight, the lower the IC. So the sector tilt is part of the signal. Holdout never looked at, 3 configs used, nothing shipped, no branch pushed.
+
+## 2026-12-07: recency weighting of training rows (not shipped)
+Own research, no ideas were open (seed-bagging was still unmarked, I marked it done). Idea: markets drift, so weight newer training weeks more, weight = 0.5 ** (age in weeks / half life), applied to both blend models. Master code, lgbm_blend, walk forward from 2018, refit every 26 weeks, after cost 5 bps/side, rows before 2024 only.
+
+| config | half life | sel IC | sel Sharpe | ann return | max DD |
+|---|---|---|---|---|---|
+| baseline | none | 0.0235 | 0.671 | 16.6% | -41.8% |
+| A | 2 years | 0.0153 | 0.474 | 10.6% | -51.7% |
+| B | 4 years | 0.0193 | 0.555 | 13.7% | -47.6% |
+| C | 8 years | 0.0210 | 0.530 | 12.5% | -43.1% |
+
+Verdict: every weighting lost on everything and the shorter the half life the worse it got, so the old years are worth keeping at full weight. Holdout never looked at, 3 of 4 configs used, nothing shipped, no branch pushed. Code reverted.
