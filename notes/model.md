@@ -222,3 +222,14 @@ Idea from the list (approved pitch blend-weight-risk). The blend averages the ra
 | B | 1 : 2 | 0.0209 | 0.607 | 13.9% | -39.9% | 0.649 |
 
 Verdict: equal weights are already the best on Sharpe and return. A has slightly higher IC but worse Sharpe and drawdown, B is worse on almost everything. Holdout never looked at, 2 of 4 configs used, nothing shipped, no branch pushed.
+
+## 2026-12-08: distance from recent highs (not shipped)
+Idea from the list (approved pitch drawdown-feature). The ranker already had distance from the 252-day high, so the new part was how far each stock sits below its 63-day and 126-day high, ranked each week like the others. Master code, lgbm_blend, walk forward from 2018, refit every 26 weeks, after cost 5 bps/side, rows before 2024 only. Data was refreshed (some former members were rate limited so the baseline moved a bit). One run at a time.
+
+| config | feature added | sel IC | sel Sharpe | ann return | max DD |
+|---|---|---|---|---|---|
+| baseline | none | 0.0235 | 0.634 | 15.5% | -40.7% |
+| A | dist_high_63 | 0.0229 | 0.564 | 13.1% | -41.7% |
+| B | dist_high_63 + dist_high_126 | 0.0243 | 0.595 | 13.8% | -40.0% |
+
+Verdict: nothing beat the baseline on Sharpe or return. B had slightly higher IC and a slightly smaller drawdown but that is within noise. Holdout never looked at, 2 of 4 configs used, nothing shipped, no branch pushed. Code reverted.
