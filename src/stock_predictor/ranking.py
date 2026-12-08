@@ -21,7 +21,7 @@ STOCK_FEATURES = [
     "vol_21", "vol_63", "down_vol_63", "max_ret_21",
     "dist_high_252", "dist_low_252", "sma_50", "sma_200",
     "rsi_14", "vol_ratio_5_63", "dollar_vol_63",
-    "beta_252", "idio_vol_63", "up_frac_126",
+    "beta_252", "idio_vol_63", "up_frac_126", "ret_skew_63",
     "sector_rel_21", "sector_rel_63",
 ]
 # market mood, the same for every stock in a week, lets the trees learn what works in calm vs scary markets
@@ -38,7 +38,7 @@ FEATURE_LABELS = {
     "dist_high_252": "distance from 52-week high", "dist_low_252": "distance from 52-week low",
     "sma_50": "price vs 50-day average", "sma_200": "price vs 200-day average",
     "rsi_14": "RSI", "vol_ratio_5_63": "trading volume vs normal", "dollar_vol_63": "company size (dollar volume)",
-    "beta_252": "market beta", "up_frac_126": "share of up days (6 months)", "idio_vol_63": "stock-specific volatility",
+    "beta_252": "market beta", "up_frac_126": "share of up days (6 months)", "ret_skew_63": "skew of daily returns (3 months)", "idio_vol_63": "stock-specific volatility",
     "sector_rel_21": "1-month return vs its sector", "sector_rel_63": "3-month return vs its sector",
     "mkt_r_21": "market's 1-month return", "mkt_vol_21": "market volatility",
     "vix_close": "VIX level", "vix_chg_21": "VIX change", "sector": "sector",
@@ -112,6 +112,9 @@ def daily_features(panel: pd.DataFrame, market: pd.DataFrame) -> pd.DataFrame:
 
     # share of up days over half a year, a steadiness proxy from price only
     df["up_frac_126"] = _roll((ret > 0).astype(float).where(ret.notna()), t, 126, "mean")
+
+    # skew of daily returns over 63 days, lottery-style stocks have big right tails
+    df["ret_skew_63"] = _roll(ret, t, 63, "skew")
 
     # tomorrow's open, which is when an order placed tonight fills. used for the label only, never as a feature
     df["entry_open"] = g["open"].shift(-1)

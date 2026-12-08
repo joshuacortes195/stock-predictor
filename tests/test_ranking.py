@@ -231,3 +231,13 @@ def test_up_day_share_counts_only_the_last_126_days(data):
     window = one["ret"].iloc[i - 125:i + 1]
     assert one["up_frac_126"].iloc[i] == pytest.approx((window > 0).mean())
     assert one["up_frac_126"].iloc[:125].isna().all()
+
+
+def test_return_skew_uses_only_the_last_63_days(data):
+    """ret_skew_63 is the skew of daily returns over the trailing 63 days, nothing after"""
+    _, _, _, daily, _ = data
+    one = daily[daily["Ticker"] == "T00"].reset_index(drop=True)
+    i = 300
+    window = one["ret"].iloc[i - 62:i + 1]
+    assert one["ret_skew_63"].iloc[i] == pytest.approx(window.skew())
+    assert one["ret_skew_63"].iloc[:62].isna().all()
