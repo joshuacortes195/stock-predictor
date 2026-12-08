@@ -1,2 +1,3 @@
 - 2026-12-07 04:42 UTC `improve/up-day-share`: checks pass, waiting for Josh because it touches: src/stock_predictor/ranking.py
 - 2026-12-07 08:45 UTC `improve/seed-bagging`: checks pass, waiting for Josh because it touches: src/stock_predictor/ranking.py
+- 2026-12-08 04:40 UTC `improve/skew-feature`: checks pass, waiting for Josh because it touches: src/stock_predictor/ranking.py
