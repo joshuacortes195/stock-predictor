@@ -59,7 +59,8 @@
     "pitch": "After up-day share ships, retest 63-day return skew alone as the next feature, since it had the best selection Sharpe but flat IC. Compare against the new baseline on 2018 to 2023 only, with 2 configs.",
     "why": "It might be a real lottery-stock signal that the other features hide.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "blend-weight-risk",
@@ -67,7 +68,8 @@
     "pitch": "Weight the return-rank model and risk-adjusted model 2 to 1 (and 1 to 2) instead of equal, and test on 2018 to 2023 only with 2 configs.",
     "why": "The two models may not be equally useful, and the weights have never been checked.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "drawdown-feature",
