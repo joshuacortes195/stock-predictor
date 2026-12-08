@@ -185,3 +185,11 @@ C won on all the selection numbers and halved turnover, so I looked at the holdo
 | C | 0.0220 | 1.235 | +27.0% | -20.0% | 0.341 |
 
 Verdict: smaller drawdown and half the trading, but IC, Sharpe and return all came out lower on the holdout, so it fails my "not worse on the holdout" bar. 4 of 4 configs used, nothing adjusted after. Not shipped, no branch pushed. It also would have needed past weeks' scores in the live ranking path, so it's not a free change. Same pattern as the last few: a selection win that doesn't carry over.
+
+## 2026-12-08: volume features (did not finish)
+Own research, no ideas were open and both waiting branches (up-day-share, seed-bagging) are still held for you. Idea: three price and volume proxies, amihud illiquidity (mean abs return per dollar traded over 63 days), volume trend (21 day mean volume over 126 day mean), and signed volume pressure (sum of sign(return) * volume over 21 days divided by total volume). Plan was baseline, A amihud, B volume trend, C volume pressure, and D all three only if something won.
+
+No results. I started the four walk forward runs at the same time on a 4 core box, and lightgbm uses every core per run, so they fought each other (load average 16) and none finished after about 50 minutes. I killed them. Nothing was measured, the holdout was not looked at, none of the 4 configs counts as used, and no branch was pushed. Code reverted.
+
+Note for next time: run one walk forward at a time on this machine (or set n_jobs to 1 per process), a single run should be a fraction of that. Volume features are still untested, so I'll retry them later.
+
