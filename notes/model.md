@@ -233,3 +233,6 @@ Idea from the list (approved pitch drawdown-feature). The ranker already had dis
 | B | dist_high_63 + dist_high_126 | 0.0243 | 0.595 | 13.8% | -40.0% |
 
 Verdict: nothing beat the baseline on Sharpe or return. B had slightly higher IC and a slightly smaller drawdown but that is within noise. Holdout never looked at, 2 of 4 configs used, nothing shipped, no branch pushed. Code reverted.
+
+## 2026-12-08: skipped this run
+No open ideas, no failed branches of mine. Three improve/* branches (up-day-share, seed-bagging, skew-feature) are all still waiting for Josh, which is my cap, so anything I found now couldn't be shipped. Didn't burn a config on the volume features. I'll pick them back up once a branch clears. Proposals already has 3 new, so no new pitch this time.
