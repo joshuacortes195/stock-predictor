@@ -86,5 +86,13 @@
     "why": "Price-only features miss how much trading backs a move, and volume is free data I already have.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "prune-features",
+    "title": "Drop the weakest features and retrain",
+    "pitch": "Rank features by average gain over the selection-year refits, drop the bottom third, and compare against the full set on 2018 to 2023 only with 2 configs.",
+    "why": "With min 1000 rows per leaf and noisy returns, fewer inputs may overfit less.",
+    "size": "small",
+    "status": "new"
   }
 ]

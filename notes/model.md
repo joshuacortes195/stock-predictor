@@ -211,3 +211,14 @@ A won on IC, Sharpe and return (drawdown a bit worse), so I looked at the holdou
 | A | 0.0332 | 1.319 | +28.8% | -22.9% |
 
 Verdict: shipped A. Sharpe, return and drawdown are better on the holdout, but holdout IC is slightly lower (0.0348 to 0.0332), which I read as noise but it isn't a clean win. 2 of 4 configs used, nothing adjusted after the holdout. Test checks the skew window. Touches only src and tests. Branch: improve/skew-feature (includes the up-day-share commit under it).
+
+## 2026-12-08: weighting the return and risk models (not shipped)
+Idea from the list (approved pitch blend-weight-risk). The blend averages the raw-return model's weekly rank and the risk-adjusted model's rank 1 to 1. I trained the walk forward once on master (refit every 26 weeks, after cost 5 bps/side, rows before 2024 for selection), kept both models' ranks, and only changed the weights, so all configs share the same fits. Data was refreshed so the baseline moved a bit.
+
+| config | return : risk weight | sel IC | sel Sharpe | ann return | max DD | turnover |
+|---|---|---|---|---|---|---|
+| baseline | 1 : 1 | 0.0222 | 0.702 | 17.8% | -40.8% | 0.653 |
+| A | 2 : 1 | 0.0235 | 0.667 | 17.2% | -42.5% | 0.641 |
+| B | 1 : 2 | 0.0209 | 0.607 | 13.9% | -39.9% | 0.649 |
+
+Verdict: equal weights are already the best on Sharpe and return. A has slightly higher IC but worse Sharpe and drawdown, B is worse on almost everything. Holdout never looked at, 2 of 4 configs used, nothing shipped, no branch pushed.
