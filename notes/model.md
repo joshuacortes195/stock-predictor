@@ -193,3 +193,21 @@ No results. I started the four walk forward runs at the same time on a 4 core bo
 
 Note for next time: run one walk forward at a time on this machine (or set n_jobs to 1 per process), a single run should be a fraction of that. Volume features are still untested, so I'll retry them later.
 
+
+## 2026-12-08: return skew on top of up-day share (shipped to improve/skew-feature)
+Idea from the list (approved pitch skew-feature). Built on the improve/up-day-share branch since that isn't merged yet, so the baseline already has up_frac_126. Added the 63-day skew of daily returns as a ranked feature. lgbm_blend, walk forward from 2018, refit every 26 weeks, after cost 5 bps/side, rows before 2024 for selection. Data was refreshed so the baseline moved. Ran one config at a time.
+
+| config | feature added | sel IC | sel Sharpe | ann return | max DD |
+|---|---|---|---|---|---|
+| baseline | none | 0.0231 | 0.548 | 12.5% | -41.8% |
+| A | ret_skew_63 | 0.0251 | 0.657 | 16.2% | -42.6% |
+| B | ret_skew_126 | 0.0235 | 0.642 | 15.5% | -40.5% |
+
+A won on IC, Sharpe and return (drawdown a bit worse), so I looked at the holdout once, baseline vs A:
+
+| | holdout IC | Sharpe | ann return | max DD |
+|---|---|---|---|---|
+| baseline | 0.0348 | 1.193 | +26.1% | -23.6% |
+| A | 0.0332 | 1.319 | +28.8% | -22.9% |
+
+Verdict: shipped A. Sharpe, return and drawdown are better on the holdout, but holdout IC is slightly lower (0.0348 to 0.0332), which I read as noise but it isn't a clean win. 2 of 4 configs used, nothing adjusted after the holdout. Test checks the skew window. Touches only src and tests. Branch: improve/skew-feature (includes the up-day-share commit under it).

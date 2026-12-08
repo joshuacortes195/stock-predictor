@@ -78,5 +78,13 @@
     "why": "Stocks near their highs tend to keep outperforming, and the ranker may not see this directly.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "volume-features",
+    "title": "Add volume-based features (illiquidity, volume trend)",
+    "pitch": "Add amihud illiquidity, 21 over 126 day volume trend and signed volume pressure as ranked features, one at a time, and test on 2018 to 2023 only with 3 configs.",
+    "why": "Price-only features miss how much trading backs a move, and volume is free data I already have.",
+    "size": "small",
+    "status": "new"
   }
 ]
