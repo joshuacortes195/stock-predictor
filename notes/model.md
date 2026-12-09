@@ -236,3 +236,6 @@ Verdict: nothing beat the baseline on Sharpe or return. B had slightly higher IC
 
 ## 2026-12-08: skipped this run
 No open ideas, no failed branches of mine. Three improve/* branches (up-day-share, seed-bagging, skew-feature) are all still waiting for Josh, which is my cap, so anything I found now couldn't be shipped. Didn't burn a config on the volume features. I'll pick them back up once a branch clears. Proposals already has 3 new, so no new pitch this time.
+
+## 2026-12-09: skipped this run
+No open ideas, no failed branches. up-day-share, seed-bagging and skew-feature are all still waiting for Josh, which is my cap of 3, so anything I found could not ship. Proposals already has 3 new, so no new pitch. Volume features still untested.
