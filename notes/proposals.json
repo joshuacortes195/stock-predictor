@@ -86,7 +86,8 @@
     "pitch": "Add amihud illiquidity, 21 over 126 day volume trend and signed volume pressure as ranked features, one at a time, and test on 2018 to 2023 only with 3 configs.",
     "why": "Price-only features miss how much trading backs a move, and volume is free data I already have.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "prune-features",
@@ -94,7 +95,8 @@
     "pitch": "Rank features by average gain over the selection-year refits, drop the bottom third, and compare against the full set on 2018 to 2023 only with 2 configs.",
     "why": "With min 1000 rows per leaf and noisy returns, fewer inputs may overfit less.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "intraday-return",
@@ -102,6 +104,7 @@
     "pitch": "Add the mean open-to-close return over 21 and 63 days as ranked features, one at a time, and test on 2018 to 2023 only with 2 configs.",
     "why": "The overnight gap was tested already, and the intraday part is the other half of the daily return that the ranker can't see split out.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   }
 ]
