@@ -248,3 +248,15 @@ Nothing changed: no open ideas, no failed branches, up-day-share, seed-bagging a
 
 ## 2026-12-09: skipped this run (fourth)
 Same as the earlier runs today: no open ideas, no failed branches, up-day-share, seed-bagging and skew-feature still waiting for Josh (cap of 3), proposals already has 3 new. Nothing started.
+
+## 2026-12-10: volume features (not shipped)
+Idea from the list (approved pitch volume-features). Master code, lgbm_blend, walk forward from 2018, refit every 26 weeks, after cost 5 bps/side, rows before 2024 only. Added one feature per config, ranked each week like the others. Ran one at a time (about 75 seconds each).
+
+| config | feature added | sel IC | sel Sharpe | ann return | max DD |
+|---|---|---|---|---|---|
+| baseline | none | 0.0226 | 0.620 | 14.9% | -38.7% |
+| A | amihud_63 (mean abs return / dollar volume, 63d) | 0.0264 | 0.596 | 14.0% | -39.0% |
+| B | vol_trend_21_126 (21d avg volume / 126d avg volume) | 0.0225 | 0.599 | 14.3% | -43.0% |
+| C | vol_pressure_21 (sum of sign(return)*volume / sum of volume, 21d) | 0.0242 | 0.605 | 14.4% | -39.5% |
+
+Verdict: none beat the baseline on Sharpe or return. Amihud raised IC (0.0226 to 0.0264) but the top 20 portfolio did not get better, so I'm not chasing it. Holdout never looked at, 3 of 4 configs used, nothing shipped, no branch pushed. Code was only in a scratch script. Note: improve/up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3), so a winner couldn't have shipped this run anyway.

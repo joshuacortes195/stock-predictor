@@ -106,5 +106,13 @@
     "size": "small",
     "status": "approved",
     "queued": true
+  },
+  {
+    "id": "stronger-regularization",
+    "title": "Try stronger regularization in the trees",
+    "pitch": "Retrain the blend with fewer leaves and more row subsampling (2 settings) and compare on 2018 to 2023 only, same refits and costs.",
+    "why": "Returns are very noisy, so simpler trees might hold up better out of sample.",
+    "size": "small",
+    "status": "new"
   }
 ]
