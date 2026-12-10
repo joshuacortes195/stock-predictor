@@ -291,3 +291,6 @@ Idea from the list (approved pitch intraday-return). Added the mean open-to-clos
 | B | intra_63 | 0.0220 | 0.539 | 12.3% | -42.1% |
 
 Verdict: both worse than the baseline on IC, Sharpe, return and drawdown. Holdout never looked at, 2 of 4 configs used, nothing shipped, no branch pushed.
+
+## 2026-12-10: skipped this run (later)
+No open ideas, and improve/up-day-share, seed-bagging and skew-feature are still waiting for Josh, so that's the cap of 3 and anything I found couldn't ship. The price download also got rate limited on a lot of tickers, so a baseline from it wouldn't match the saved numbers. 3 pitches are already waiting on the dashboard, so I didn't add another. No configs run, nothing pushed except this note.
