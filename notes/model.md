@@ -280,3 +280,14 @@ A beat the baseline on Sharpe and return (IC flat, drawdown a bit worse), so I l
 | A | 0.0354 | 1.193 | +24.7% | -21.8% |
 
 Verdict: not shipped. A's selection gain didn't carry over, the holdout got worse on return, Sharpe and drawdown even though IC rose, and B (more pruning) was clearly worse, so it looks like luck. 2 of 4 configs used, nothing adjusted after the holdout, no branch pushed. Also, improve/up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3), so it couldn't have shipped anyway.
+
+## 2026-12-10: average intraday return (not shipped)
+Idea from the list (approved pitch intraday-return). Added the mean open-to-close return over 21 and 63 days as a ranked feature, one at a time. Master code, lgbm_blend, walk forward from 2018, refit every 26 weeks, after cost 5 bps/side, rows before 2024 only. Data refreshed again so the baseline moved a bit. Ran from a scratch script, nothing committed.
+
+| config | feature added | sel IC | sel Sharpe | ann return | max DD |
+|---|---|---|---|---|---|
+| baseline | none | 0.0254 | 0.710 | 17.6% | -39.8% |
+| A | intra_21 | 0.0247 | 0.558 | 12.9% | -40.8% |
+| B | intra_63 | 0.0220 | 0.539 | 12.3% | -42.1% |
+
+Verdict: both worse than the baseline on IC, Sharpe, return and drawdown. Holdout never looked at, 2 of 4 configs used, nothing shipped, no branch pushed.

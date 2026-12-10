@@ -122,5 +122,13 @@
     "why": "Old regimes may teach the trees patterns that no longer hold.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "ridge-in-blend",
+    "title": "Add the ridge model to the blend at a small weight",
+    "pitch": "Blend the existing ridge model's ranks into the lgbm blend at a fixed 20 percent weight and test on 2018 to 2023 only with 2 configs (20 and 33 percent).",
+    "why": "A linear model makes different mistakes than trees, so a small share might steady the picks.",
+    "size": "small",
+    "status": "new"
   }
 ]
