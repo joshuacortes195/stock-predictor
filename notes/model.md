@@ -260,3 +260,23 @@ Idea from the list (approved pitch volume-features). Master code, lgbm_blend, wa
 | C | vol_pressure_21 (sum of sign(return)*volume / sum of volume, 21d) | 0.0242 | 0.605 | 14.4% | -39.5% |
 
 Verdict: none beat the baseline on Sharpe or return. Amihud raised IC (0.0226 to 0.0264) but the top 20 portfolio did not get better, so I'm not chasing it. Holdout never looked at, 3 of 4 configs used, nothing shipped, no branch pushed. Code was only in a scratch script. Note: improve/up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3), so a winner couldn't have shipped this run anyway.
+
+## 2026-12-10: dropping the weakest features (not shipped)
+Idea from the list (approved pitch prune-features). To avoid look-ahead inside the selection years, I did the pruning inside the walk forward: at each 26 week refit I fit the full blend on rows known by then, ranked features by average normalized gain across both blend models, dropped the bottom group, and refit on the rest. Master code, lgbm_blend, after cost 5 bps/side. VIX was rate limited on my first try so I threw that run away and reran once it downloaded (the numbers below are the clean run). Baseline moved a bit since the data was refreshed.
+
+Average gain over the selection refits (lowest first): max_ret_21, dollar_vol_63, down_vol_63, vol_ratio_5_63, sector_rel_21, vol_21, rsi_14, dist_low_252, sma_200 are the bottom nine. The market features and sector carry most of the gain (vix_chg_21 .14, vol .14, vix .13, mkt_r_21 .12, sector .11).
+
+| config | features kept | sel IC | sel Sharpe | ann return | max DD |
+|---|---|---|---|---|---|
+| baseline | all 27 | 0.0233 | 0.627 | 14.8% | -37.9% |
+| A | drop bottom third (9) each refit | 0.0235 | 0.720 | 18.8% | -39.8% |
+| B | drop bottom half (14) each refit | 0.0221 | 0.528 | 12.1% | -43.5% |
+
+A beat the baseline on Sharpe and return (IC flat, drawdown a bit worse), so I looked at the holdout once, baseline vs A:
+
+| | holdout IC | Sharpe | ann return | max DD |
+|---|---|---|---|---|
+| baseline | 0.0305 | 1.442 | +31.4% | -19.4% |
+| A | 0.0354 | 1.193 | +24.7% | -21.8% |
+
+Verdict: not shipped. A's selection gain didn't carry over, the holdout got worse on return, Sharpe and drawdown even though IC rose, and B (more pruning) was clearly worse, so it looks like luck. 2 of 4 configs used, nothing adjusted after the holdout, no branch pushed. Also, improve/up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3), so it couldn't have shipped anyway.

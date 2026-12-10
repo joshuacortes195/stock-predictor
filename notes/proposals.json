@@ -114,5 +114,13 @@
     "why": "Returns are very noisy, so simpler trees might hold up better out of sample.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "rolling-train-window",
+    "title": "Train on a rolling window instead of all history",
+    "pitch": "Refit each time on only the last 4 or 6 years of weeks instead of everything known, and compare on 2018 to 2023 only with 2 configs.",
+    "why": "Old regimes may teach the trees patterns that no longer hold.",
+    "size": "small",
+    "status": "new"
   }
 ]
