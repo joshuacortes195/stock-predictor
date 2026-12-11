@@ -4,7 +4,7 @@ People and projects worth following over weeks.
 
 | Who | What | Last numbers | Seen | Link |
 |---|---|---|---|---|
-| KDT95 (Collective2 "US Stock Momentum") | Top 10 S&P 500 momentum, monthly, unleveraged | +102% live in about 10 months, live drawdown 16% then 32% (July). Backtest and audit disagree. Sells subscriptions. | 2026-12-06 | https://forums.collective2.com/t/25-year-backtest-vs-10-month-live-0-leverage-momentum-strategy-102-live/17016 |
+| KDT95 (Collective2 "US Stock Momentum") | Top 10 S&P 500 momentum, monthly, unleveraged | +102% live in about 10 months, 2026 YTD +48.5%, stats page shows 47.8% max drawdown and 1.35x average leverage (page says unleveraged, 16% drawdown). Sells subscriptions. | 2026-12-11 | https://forums.collective2.com/t/25-year-backtest-vs-10-month-live-0-leverage-momentum-strategy-102-live/17016 |
 | Early Retirement Now | Daily SPX short dated options selling | About $103,700 option income in 2025, no losing month since June 2022 | 2026-12-06 | https://earlyretirementnow.com/2026/01/30/options-trading-series-part-14-year-2025-review/ |
 | Nof1 Alpha Arena | Live AI model trading contests with leaderboard | Stock rounds: 6 of 32 results profitable, pot down about a third | 2026-12-06 | https://www.kucoin.com/news/flash/ai-trading-models-struggle-in-live-market-tests-majority-of-systems-report-losses |
 | TrendRider (Freqtrade, GPL) | Open source crypto bot with live stats page, paper started 2026-04-01 on $500 | Numbers not stated in what I read | 2026-12-06 | https://dev.to/trendrider/i-built-a-crypto-trading-bot-that-runs-24-7-heres-what-i-learned-after-30-days-29ba |
@@ -19,3 +19,7 @@ People and projects worth following over weeks.
 | A Retail Trader's Repository (Substack) | Monthly live reviews in R multiples | July 2026 -4.7R. Strategy not visible | 2026-12-09 | https://retailtradersrepository.substack.com/t/tracker |
 | jc-builds regime aware LightGBM (Hugging Face) | LightGBM on 150 large caps, long or cash, SPY 200 day gate | Live 2025 to 2026: -3.2% vs buy and hold, -6.2% vs SPY | 2026-12-10 | https://hf-cn0.pages.dev/jc-builds/stockprediction-ai |
 | Price Action Lab (Substack) | Monthly and weekly systematic strategies, sells subscriptions | June 2026: weekly ensemble YTD +22.9%, Sharpe 1.08. Live vs simulated not stated | 2026-12-10 | https://priceactionlab.substack.com/p/systematic-tradingjune-2026-update |
+| Akash Gupta (The Quant CA) | Monthly momentum, Indian mid and small caps, 15 names, live since 2025-10-16 | 12 month live +24.37% vs Nifty 50 -9.88% (broker proof not shown). Look for later months | 2026-12-11 | https://thequantca.substack.com/p/i-dont-look-at-the-chart-anymore |
+| yingwang/trade (GitHub) | Alpaca paper books plus LightGBM research, public dashboard | Trend book -7.29% in 5 weeks, retired; says LightGBM excess is mostly sector exposure | 2026-12-11 | https://github.com/yingwang/trade |
+| avipluto/quant-ml (GitHub) | S&P 100 LightGBM ranker, backtest only | Sharpe 0.58 net, 1.08 early half vs 0.28 late half | 2026-12-11 | https://github.com/avipluto/quant-ml |
+| My Weekly Stock (Substack) | 3 weekly momentum picks, long and short | Claims 2026 YTD +95%, paywalled, unchecked | 2026-12-11 | https://myweeklystock.substack.com/p/trading-update-95-year-to-date-my |
