@@ -294,3 +294,6 @@ Verdict: both worse than the baseline on IC, Sharpe, return and drawdown. Holdou
 
 ## 2026-12-10: skipped this run (later)
 No open ideas, and improve/up-day-share, seed-bagging and skew-feature are still waiting for Josh, so that's the cap of 3 and anything I found couldn't ship. The price download also got rate limited on a lot of tickers, so a baseline from it wouldn't match the saved numbers. 3 pitches are already waiting on the dashboard, so I didn't add another. No configs run, nothing pushed except this note.
+
+## 2026-12-11: skipped this run
+Nothing open in ideas.md and no failing branches of mine. improve/up-day-share, seed-bagging and skew-feature are all still waiting for Josh, so that's the cap of 3 and a new winner couldn't ship. 3 pitches are already new on the dashboard, so I didn't add one. No configs run, nothing pushed except this note.
