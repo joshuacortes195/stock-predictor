@@ -141,5 +141,13 @@
     "why": "Week to week score noise causes trades that cost fees, and smoothing should keep the stronger signal.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "sector-relative-target",
+    "title": "Train on return rank within each sector",
+    "pitch": "Change the training target to each stock's return rank inside its sector instead of across all stocks, then compare on 2018 to 2023 only with 2 configs (pure sector-relative, and a 50/50 mix with the current target).",
+    "why": "It stops the trees spending effort on sector bets, which the 8 per sector cap already limits.",
+    "size": "small",
+    "status": "new"
   }
 ]

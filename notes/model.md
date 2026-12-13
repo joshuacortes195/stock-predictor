@@ -345,3 +345,14 @@ Both beat the baseline on Sharpe and drawdown, so I looked at the holdout once f
 | B | 0.0215 | 0.852 | +16.7% | -21.9% |
 
 Verdict: not shipped. B's selection gain didn't carry over, holdout return, IC and Sharpe all got clearly worse, so simpler trees look like luck on 2018-2023. 2 of 4 configs used, nothing adjusted after the holdout, no branch pushed. Also, improve/up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3), so it couldn't have shipped anyway.
+
+## 2026-12-13: rolling training window (not shipped)
+Idea from the list (approved pitch rolling-train-window). Refit the lgbm_blend on only the last N weeks of known labels instead of all history, using the existing train_weeks option. Walk forward from 2018, refit every 26 weeks, 5 bps per side. Data was refreshed so the baseline moved from the saved metrics. Scratch script, nothing committed.
+
+| config | window | sel IC | sel Sharpe | ann return | max DD |
+|---|---|---|---|---|---|
+| baseline | all history | 0.0252 | 0.665 | 16.4% | -38.2% |
+| A | 4 years (208 wk) | 0.0196 | 0.531 | 12.1% | -42.0% |
+| B | 6 years (312 wk) | 0.0214 | 0.682 | 17.4% | -40.9% |
+
+Verdict: not shipped. A is worse everywhere. B has a tiny Sharpe gain (+0.017) but lower IC and a deeper drawdown, so that's not a real win. Holdout not looked at, 2 of 4 configs used. Also improve/up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3), so nothing could ship anyway.
