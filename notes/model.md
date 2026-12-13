@@ -367,3 +367,13 @@ Idea from the list (approved pitch ridge-in-blend). Took the walk-forward lgbm_b
 | B | 33% | 0.0266 | 0.504 | 9.8% | -37.0% |
 
 Verdict: not shipped. IC went up a bit with more ridge, but Sharpe and return went down in both, so it doesn't win on the selection years. Holdout not looked at, 2 of 4 configs used. No branch pushed. improve/up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3).
+## 2026-12-13: low volatility mixed into the blend (not shipped)
+Own research, no ideas were open (all marked done). Two things. First, the momentum baseline check I pitched is already answered by the saved metrics: plain 12-1 momentum top 20 gets selection Sharpe 0.35 and IC -0.002 against 0.71 and 0.027 for the blend, so the ranker is not just rediscovering momentum. Second, low volatility alone had selection Sharpe 0.70, a -27% drawdown and only 0.07 turnover, so I tried mixing it into the blend. Score = (1 - w) * weekly rank of the blend + w * weekly rank of low vol (-vol_63), fixed weights, nothing fit. Walk forward blend from 2018, refit every 26 weeks, 5 bps per side, rows before 2024 only, same portfolio rules. Data was refreshed so the baseline moved from the saved metrics.
+
+| config | IC | Sharpe | ann return | max drawdown | turnover |
+|---|---|---|---|---|---|
+| baseline (w 0) | 0.0265 | 0.62 | +14.9% | -40.9% | 0.65 |
+| A: w 0.25 | 0.0234 | 0.64 | +11.6% | -37.4% | 0.55 |
+| B: w 0.50 | 0.0157 | 0.58 | +9.4% | -38.8% | 0.41 |
+
+Verdict: not shipped. A's Sharpe gain is +0.02 with lower IC and 3 points less return, which is noise, and B is worse. Holdout never looked at, 2 of 4 configs used, scratch script only, no branch pushed. improve/up-day-share, seed-bagging and skew-feature are still waiting for you (cap of 3), so nothing could have shipped anyway.
