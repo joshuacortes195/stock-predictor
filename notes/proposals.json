@@ -149,5 +149,13 @@
     "why": "It stops the trees spending effort on sector bets, which the 8 per sector cap already limits.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "momentum-baseline-check",
+    "title": "Compare the ranker to a plain momentum top 20",
+    "pitch": "Run a simple 12-1 momentum top 20 through the exact same portfolio rules and costs, and compare it to the ranker on 2018 to 2023 only. If the ranker barely beats it, the extra complexity isn't earning its keep.",
+    "why": "Two open source LightGBM rankers this week found the model mostly rediscovered momentum.",
+    "size": "small",
+    "status": "new"
   }
 ]
