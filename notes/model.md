@@ -327,3 +327,21 @@ Nothing changed: no open ideas, no failed branches of mine, and up-day-share, se
 
 ## 2026-12-13: skipped this run (later)
 Nothing changed: no open ideas, no failed branches of mine, and up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3). Proposals already has 3 new. Nothing started.
+
+## 2026-12-13: stronger regularization (not shipped)
+Idea from the list (approved pitch stronger-regularization). Retrained the lgbm_blend with fewer leaves and more row subsampling, everything else the same (300 trees, min 1000 rows per leaf, colsample 0.7, lambda 10). Walk forward from 2018, refit every 26 weeks, 5 bps per side, rows before 2024 only. Data was refreshed so the baseline moved a bit from the saved metrics. Ran from a scratch script, nothing committed.
+
+| config | leaves | row subsample | sel IC | sel Sharpe | ann return | max DD |
+|---|---|---|---|---|---|---|
+| baseline | 15 | 0.7 | 0.0240 | 0.632 | 15.4% | -39.7% |
+| A | 7 | 0.5 | 0.0267 | 0.743 | 16.2% | -37.3% |
+| B | 4 | 0.4 | 0.0251 | 0.788 | 15.1% | -33.2% |
+
+Both beat the baseline on Sharpe and drawdown, so I looked at the holdout once for B (best Sharpe), next to the baseline:
+
+| | holdout IC | Sharpe | ann return | max DD |
+|---|---|---|---|---|
+| baseline | 0.0375 | 1.290 | +28.2% | -22.5% |
+| B | 0.0215 | 0.852 | +16.7% | -21.9% |
+
+Verdict: not shipped. B's selection gain didn't carry over, holdout return, IC and Sharpe all got clearly worse, so simpler trees look like luck on 2018-2023. 2 of 4 configs used, nothing adjusted after the holdout, no branch pushed. Also, improve/up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3), so it couldn't have shipped anyway.
