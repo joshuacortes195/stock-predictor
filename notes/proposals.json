@@ -133,5 +133,13 @@
     "size": "small",
     "status": "approved",
     "queued": true
+  },
+  {
+    "id": "score-smoothing",
+    "title": "Smooth each stock's score over the last 2 weeks",
+    "pitch": "Average each stock's weekly rank score with last week's (2 to 1 and 1 to 1 weights) before picking the top 20, and test on 2018 to 2023 only with 2 configs.",
+    "why": "Week to week score noise causes trades that cost fees, and smoothing should keep the stronger signal.",
+    "size": "small",
+    "status": "new"
   }
 ]
