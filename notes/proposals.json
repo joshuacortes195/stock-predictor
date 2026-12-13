@@ -113,7 +113,8 @@
     "pitch": "Retrain the blend with fewer leaves and more row subsampling (2 settings) and compare on 2018 to 2023 only, same refits and costs.",
     "why": "Returns are very noisy, so simpler trees might hold up better out of sample.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "rolling-train-window",
@@ -121,7 +122,8 @@
     "pitch": "Refit each time on only the last 4 or 6 years of weeks instead of everything known, and compare on 2018 to 2023 only with 2 configs.",
     "why": "Old regimes may teach the trees patterns that no longer hold.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "ridge-in-blend",
@@ -129,6 +131,7 @@
     "pitch": "Blend the existing ridge model's ranks into the lgbm blend at a fixed 20 percent weight and test on 2018 to 2023 only with 2 configs (20 and 33 percent).",
     "why": "A linear model makes different mistakes than trees, so a small share might steady the picks.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   }
 ]
