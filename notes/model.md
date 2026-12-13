@@ -356,3 +356,14 @@ Idea from the list (approved pitch rolling-train-window). Refit the lgbm_blend o
 | B | 6 years (312 wk) | 0.0214 | 0.682 | 17.4% | -40.9% |
 
 Verdict: not shipped. A is worse everywhere. B has a tiny Sharpe gain (+0.017) but lower IC and a deeper drawdown, so that's not a real win. Holdout not looked at, 2 of 4 configs used. Also improve/up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3), so nothing could ship anyway.
+
+## 2026-12-13: ridge in the blend (not shipped)
+Idea from the list (approved pitch ridge-in-blend). Took the walk-forward lgbm_blend and ridge scores (refit every 26 weeks, rows before 2024 only), turned each into a per-week rank percentile and mixed them at fixed weights. 5 bps per side, same portfolio rules. Data was refreshed so the baseline moved a little from the saved metrics. Scratch script, nothing committed.
+
+| config | ridge weight | sel IC | sel Sharpe | ann return | max DD |
+|---|---|---|---|---|---|
+| baseline | 0% | 0.0225 | 0.674 | 16.7% | -38.2% |
+| A | 20% | 0.0249 | 0.646 | 14.2% | -37.5% |
+| B | 33% | 0.0266 | 0.504 | 9.8% | -37.0% |
+
+Verdict: not shipped. IC went up a bit with more ridge, but Sharpe and return went down in both, so it doesn't win on the selection years. Holdout not looked at, 2 of 4 configs used. No branch pushed. improve/up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3).
