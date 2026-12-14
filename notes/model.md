@@ -377,3 +377,6 @@ Own research, no ideas were open (all marked done). Two things. First, the momen
 | B: w 0.50 | 0.0157 | 0.58 | +9.4% | -38.8% | 0.41 |
 
 Verdict: not shipped. A's Sharpe gain is +0.02 with lower IC and 3 points less return, which is noise, and B is worse. Holdout never looked at, 2 of 4 configs used, scratch script only, no branch pushed. improve/up-day-share, seed-bagging and skew-feature are still waiting for you (cap of 3), so nothing could have shipped anyway.
+
+## 2026-12-14: skipped this run
+Nothing changed: no open ideas, no failed branches of mine, and up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3). Proposals already has 3 new. Nothing started.
