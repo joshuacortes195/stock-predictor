@@ -424,3 +424,15 @@ B beat the baseline on Sharpe, return and drawdown but IC went down, so it's a m
 | B | 0.0318 | 1.403 | 32.3% | -21.4% |
 
 Verdict: B did not get worse on the holdout, so it would qualify to ship, but improve/up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3), so I did not push a branch. Recipe if it gets picked up: in weekly_frame, make target and target_risk equal 0.5 * (rank across all stocks) + 0.5 * (rank within date and sector). 2 of 4 configs used, holdout used once.
+
+## 2026-12-15: plain momentum baseline check (ranker wins, nothing to ship)
+Idea from the list (approved pitch momentum-baseline-check). Ran plain momentum top 20 through the same backtest as the blend: same portfolio rules (20 stocks, 8 per sector, keep within 40), 5 bps per side, selection weeks 2018-2023 only, blend refit every 26 weeks. Nothing fit for the momentum rows. Caveat: yfinance rate limited the VIX download this run, so the blend numbers are a bit lower than other runs (IC 0.019, not 0.025); the momentum rows don't use VIX so they are unaffected. Scratch script, nothing committed.
+
+| config | sel IC | sel Sharpe | ann return | max DD | turnover |
+|---|---|---|---|---|---|
+| lgbm_blend | 0.0188 | 0.66 | 12.4% | -37.7% | 0.50 |
+| 12-1 momentum | -0.0020 | 0.35 | 5.8% | -36.9% | 0.06 |
+| 6-1 momentum | -0.0030 | 0.34 | 5.4% | -38.1% | 0.12 |
+| 12-1 + 6-1 rank average | -0.0021 | 0.34 | 5.6% | -36.7% | 0.10 |
+
+Verdict: the ranker is not just rediscovering momentum, it roughly doubles Sharpe and the momentum IC is about zero over these years. Holdout not looked at, no configs tuned (3 baselines run, none fit). No branch. improve/up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3). The sector-relative target 50/50 mix from earlier today is still unpushed for the same reason.

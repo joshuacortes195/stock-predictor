@@ -176,5 +176,13 @@
     "why": "The trees only see index return and VIX for market mood, and breadth and dispersion say more about when stock picking works.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "idio-vol-feature",
+    "title": "Add idiosyncratic volatility as a feature",
+    "pitch": "Add the volatility of each stock's returns left over after removing its market beta over 63 days, ranked each week, and test on 2018 to 2023 only with 2 configs.",
+    "why": "Low volatility did well alone, and the leftover part of volatility is a cleaner version of it than raw vol.",
+    "size": "small",
+    "status": "new"
   }
 ]
