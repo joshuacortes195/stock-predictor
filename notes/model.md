@@ -395,3 +395,14 @@ Nothing changed: no open ideas, no failed branches of mine, and up-day-share, se
 
 ## 2026-12-15: skipped this run (later)
 Nothing changed: no open ideas, no failed branches of mine, and up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3). Proposals already has 3 new. Nothing started.
+
+## 2026-12-15: score smoothing (not shipped)
+Idea from the list (approved pitch score-smoothing). Took the walk-forward lgbm_blend scores (refit every 26 weeks, rows before 2024 only), turned them into a weekly rank percentile, then averaged each stock's rank with its rank from the previous week before picking the top 20. A stock with no prior week keeps its own rank. Same portfolio rules, 5 bps per side. Data was refreshed so the baseline moved a bit. Scratch script, nothing committed.
+
+| config | weights (this week : last week) | sel IC | sel Sharpe | ann return | max DD | turnover |
+|---|---|---|---|---|---|---|
+| baseline | none | 0.0249 | 0.675 | 16.7% | -39.3% | 0.65 |
+| A | 2 : 1 | 0.0251 | 0.558 | 12.0% | -37.7% | 0.49 |
+| B | 1 : 1 | 0.0236 | 0.653 | 14.5% | -36.0% | 0.46 |
+
+Verdict: not shipped. Smoothing did cut turnover and drawdown a bit, but Sharpe and return went down in both configs, so it loses on the selection years. Holdout not looked at, 2 of 4 configs used, no branch pushed. improve/up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3).

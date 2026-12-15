@@ -160,5 +160,13 @@
     "size": "small",
     "status": "approved",
     "queued": true
+  },
+  {
+    "id": "multi-horizon-target",
+    "title": "Add a 4-week-ahead return model to the blend",
+    "pitch": "Train one more model on each stock's 4-week-ahead open-to-open return rank (labels only used once known) and average its ranks into the blend at a fixed equal weight, tested on 2018 to 2023 with 2 configs.",
+    "why": "A longer target is less noisy than one week, so it may steady the picks and cut turnover.",
+    "size": "medium",
+    "status": "new"
   }
 ]
