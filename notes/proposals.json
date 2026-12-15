@@ -140,7 +140,8 @@
     "pitch": "Average each stock's weekly rank score with last week's (2 to 1 and 1 to 1 weights) before picking the top 20, and test on 2018 to 2023 only with 2 configs.",
     "why": "Week to week score noise causes trades that cost fees, and smoothing should keep the stronger signal.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "sector-relative-target",
@@ -148,7 +149,8 @@
     "pitch": "Change the training target to each stock's return rank inside its sector instead of across all stocks, then compare on 2018 to 2023 only with 2 configs (pure sector-relative, and a 50/50 mix with the current target).",
     "why": "It stops the trees spending effort on sector bets, which the 8 per sector cap already limits.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   },
   {
     "id": "momentum-baseline-check",
@@ -156,6 +158,7 @@
     "pitch": "Run a simple 12-1 momentum top 20 through the exact same portfolio rules and costs, and compare it to the ranker on 2018 to 2023 only. If the ranker barely beats it, the extra complexity isn't earning its keep.",
     "why": "Two open source LightGBM rankers this week found the model mostly rediscovered momentum.",
     "size": "small",
-    "status": "new"
+    "status": "approved",
+    "queued": true
   }
 ]
