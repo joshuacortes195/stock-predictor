@@ -406,3 +406,21 @@ Idea from the list (approved pitch score-smoothing). Took the walk-forward lgbm_
 | B | 1 : 1 | 0.0236 | 0.653 | 14.5% | -36.0% | 0.46 |
 
 Verdict: not shipped. Smoothing did cut turnover and drawdown a bit, but Sharpe and return went down in both configs, so it loses on the selection years. Holdout not looked at, 2 of 4 configs used, no branch pushed. improve/up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3).
+
+## 2026-12-15: sector-relative target (won, not pushed: 3 branches already waiting)
+Idea from the list (approved pitch sector-relative-target). Changed the training target so each stock's return rank (and the risk-adjusted rank) is taken inside its sector that week instead of across all stocks. Scoring, portfolio rules and labels used for results are unchanged (plain fwd_ret). Walk forward from 2018, refit every 26 weeks, 5 bps per side, selection rows only. Data was refreshed so the baseline moved a bit from the saved metrics. Scratch script, nothing committed.
+
+| config | target | sel IC | sel Sharpe | ann return | max DD | turnover |
+|---|---|---|---|---|---|---|
+| baseline | across all stocks | 0.0231 | 0.641 | 15.6% | -42.6% | 0.65 |
+| A | pure sector rank | 0.0128 | 0.551 | 11.7% | -42.6% | 0.43 |
+| B | 50/50 mix of sector rank and market rank | 0.0191 | 0.734 | 17.9% | -37.6% | 0.63 |
+
+B beat the baseline on Sharpe, return and drawdown but IC went down, so it's a mixed win. I looked at the holdout once for B (and the baseline on the same refreshed data):
+
+| holdout 2024+ | IC | Sharpe | ann return | max DD |
+|---|---|---|---|---|
+| baseline | 0.0345 | 1.136 | 24.7% | -24.0% |
+| B | 0.0318 | 1.403 | 32.3% | -21.4% |
+
+Verdict: B did not get worse on the holdout, so it would qualify to ship, but improve/up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3), so I did not push a branch. Recipe if it gets picked up: in weekly_frame, make target and target_risk equal 0.5 * (rank across all stocks) + 0.5 * (rank within date and sector). 2 of 4 configs used, holdout used once.

@@ -168,5 +168,13 @@
     "why": "A longer target is less noisy than one week, so it may steady the picks and cut turnover.",
     "size": "medium",
     "status": "new"
+  },
+  {
+    "id": "market-breadth-features",
+    "title": "Add market breadth and dispersion as regime features",
+    "pitch": "Add the share of stocks above their 200-day average and the spread of 21-day returns across stocks as two market features, then test on 2018 to 2023 only with 2 configs.",
+    "why": "The trees only see index return and VIX for market mood, and breadth and dispersion say more about when stock picking works.",
+    "size": "small",
+    "status": "new"
   }
 ]
