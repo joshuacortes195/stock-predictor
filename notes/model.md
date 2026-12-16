@@ -436,3 +436,6 @@ Idea from the list (approved pitch momentum-baseline-check). Ran plain momentum 
 | 12-1 + 6-1 rank average | -0.0021 | 0.34 | 5.6% | -36.7% | 0.10 |
 
 Verdict: the ranker is not just rediscovering momentum, it roughly doubles Sharpe and the momentum IC is about zero over these years. Holdout not looked at, no configs tuned (3 baselines run, none fit). No branch. improve/up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3). The sector-relative target 50/50 mix from earlier today is still unpushed for the same reason.
+
+## 2026-12-16: skipped this run
+Nothing changed: no open ideas, no failed branches of mine, and up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3). Proposals already has 3 new. Nothing started.
