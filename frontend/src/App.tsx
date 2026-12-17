@@ -5,6 +5,7 @@ import AccountPanel from './AccountPanel'
 import Watchlist from './Watchlist'
 import ConfirmDialog from './ConfirmDialog'
 import RankCard from './RankCard'
+import { FocusStage, GlidePill, IconSwap, ProgressButton, SkeletonSwap, useOriginFrom, usePresence } from './ui'
 
 interface Signal {
   verdict: 'no_edge' | 'weak_up' | 'weak_down' | 'lean_up' | 'lean_down'
@@ -183,6 +184,8 @@ function AboutDialog({ onClose }: { onClose: () => void }) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
+      {/* dims and blurs the page behind the about box */}
+      <FocusStage target={null} active />
       <div
         role="dialog"
         aria-modal="true"
@@ -240,6 +243,12 @@ function SettingsMenu({
 }) {
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
+  // the gear button and the panel, so the panel grows out of the gear
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  // keeps the panel mounted through its exit, then points its origin at the gear
+  const { mounted, leaving } = usePresence(open)
+  useOriginFrom(triggerRef, panelRef, mounted)
 
   useEffect(() => {
     if (!open) return
@@ -247,7 +256,11 @@ function SettingsMenu({
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) setOpen(false)
     }
     function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key === 'Escape') {
+        setOpen(false)
+        // hand focus back to the gear that opened the menu
+        triggerRef.current?.focus()
+      }
     }
     document.addEventListener('mousedown', onClickAway)
     document.addEventListener('keydown', onKey)
@@ -259,25 +272,29 @@ function SettingsMenu({
 
   return (
     <div className="relative" ref={menuRef}>
+      {/* the gear, opens and closes the settings menu */}
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="true"
         aria-label="Settings"
         title="Settings"
-        className="p-2 pointer-coarse:p-3 rounded-md cursor-pointer
+        className="p-2 pointer-coarse:p-4 rounded-md cursor-pointer
                    bg-card hover:bg-card-2 transition-colors duration-200"
       >
         <GearIcon />
       </button>
 
-      {open && (
+      {/* the menu, grows out of the gear and shrinks back into it */}
+      {mounted && (
         <div
+          ref={panelRef}
           role="menu"
           aria-label="Settings"
-          className="pop-in absolute right-0 mt-2 w-64 rounded-xl bg-card
-                     shadow-xl shadow-scrim p-2 z-20"
+          className={`${leaving ? 'pop-out' : 'pop-in'} absolute right-0 mt-2 w-64 rounded-xl bg-card
+                     shadow-xl shadow-scrim p-2 z-20`}
         >
           <div className="px-3 pt-2 pb-1 text-[11px] uppercase tracking-wider text-ink-mute">
             Appearance
@@ -299,7 +316,7 @@ function SettingsMenu({
                 onClick={() => onTheme(t.key)}
                 aria-pressed={theme === t.key}
                 className={`flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5
-                            pointer-coarse:py-2.5 text-sm font-medium cursor-pointer
+                            pointer-coarse:py-3 text-sm font-medium cursor-pointer
                             transition-colors duration-150 ${
                   theme === t.key
                     ? 'bg-card text-ink'
@@ -550,6 +567,10 @@ function App() {
   const [confirmLogout, setConfirmLogout] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
   const boxRef = useRef<HTMLDivElement>(null)
+  // refs for the top nav, the horizon row and the ticker list, the pills and popovers need them
+  const navRef = useRef<HTMLElement>(null)
+  const horizonRowRef = useRef<HTMLDivElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -653,6 +674,11 @@ function App() {
     ...matches.map((t) => ({ ...t, id: `ticker-opt-${t.symbol}` })),
   ]
 
+  // the ticker list stays mounted through its exit and grows out of the search box
+  const listShown = open && (recentEntries.length > 0 || matches.length > 0)
+  const list = usePresence(listShown, 160)
+  useOriginFrom(boxRef, listRef, list.mounted)
+
   function moveActive(delta: number) {
     if (options.length === 0) return
     setOpen(true)
@@ -741,17 +767,18 @@ function App() {
           Search a ticker for a model-driven direction prediction.
         </p>
 
-        <nav aria-label="Main" className="flex items-center gap-1.5 mb-6 pb-3">
+        {/* top nav, the pill slides under the view you're on */}
+        <nav ref={navRef} aria-label="Main" className="relative glide-host flex items-center gap-1.5 mb-6 pb-3">
           <button
             type="button"
             onClick={() => go('search')}
             aria-current={effectiveView === 'search' ? 'page' : undefined}
             aria-label="Search"
             title="Search"
-            className={`p-2 pointer-coarse:p-3 rounded-md cursor-pointer
+            className={`p-2 pointer-coarse:p-3.5 rounded-md cursor-pointer
                         transition-colors duration-200 ${
               effectiveView === 'search'
-                ? 'bg-card-2 text-ink'
+                ? 'text-ink'
                 : 'text-ink-mute hover:text-ink'
             }`}
           >
@@ -763,10 +790,10 @@ function App() {
             aria-current={effectiveView === 'watchlist' ? 'page' : undefined}
             aria-label={`My watchlist${saved.size > 0 ? `, ${saved.size} saved` : ''}`}
             title="My watchlist"
-            className={`relative p-2 pointer-coarse:p-3 rounded-md cursor-pointer
+            className={`relative p-2 pointer-coarse:p-3.5 rounded-md cursor-pointer
                         transition-colors duration-200 ${
               effectiveView === 'watchlist'
-                ? 'bg-card-2 text-ink'
+                ? 'text-ink'
                 : 'text-ink-mute hover:text-ink'
             }`}
           >
@@ -800,6 +827,8 @@ function App() {
             onLogout={() => setConfirmLogout(true)}
             onAbout={() => setAboutOpen(true)}
           />
+          {/* the sliding pill behind the view you're on */}
+          <GlidePill hostRef={navRef} activeKey={effectiveView} selector='[aria-current="page"]' className="bg-card-2" />
         </nav>
 
         {effectiveView === 'auth' && (
@@ -864,15 +893,16 @@ function App() {
                          transition-colors duration-200"
             />
 
-            {open && (recentEntries.length > 0 || matches.length > 0) && (
+            {list.mounted && (
               <ul
                 id="ticker-listbox"
+                ref={listRef}
                 role="listbox"
                 // Chromium makes scrollable regions tabbable; keyboard access
                 // goes through the combobox (aria-activedescendant), not Tab.
                 tabIndex={-1}
-                className="absolute z-10 mt-1 w-full max-h-72 overflow-y-auto rounded-lg
-                           bg-card shadow-xl shadow-black/50"
+                className={`${list.leaving ? 'pop-out' : 'pop-in'} absolute z-10 mt-1 w-full max-h-72 overflow-y-auto rounded-lg
+                           bg-card shadow-xl shadow-black/50`}
               >
                 {recentEntries.length > 0 && (
                   <li className="px-4 pt-2.5 pb-1 text-[11px] uppercase tracking-wider text-ink-mute">
@@ -948,8 +978,11 @@ function App() {
             )}
           </div>
 
-          <button
+          {/* search submit, fills like a progress bar while the prediction loads */}
+          <ProgressButton
             type="submit"
+            data-magnetic
+            pending={loading}
             disabled={loading}
             aria-label={loading ? 'Searching…' : 'Search'}
             title="Search"
@@ -957,32 +990,36 @@ function App() {
                        disabled:cursor-not-allowed cursor-pointer px-4 py-2.5
                        text-on-accent transition-colors duration-200"
           >
-            <span className={loading ? 'block animate-pulse motion-reduce:animate-none' : 'block'}>
-              <SearchIcon size={18} />
-            </span>
-          </button>
+            <SearchIcon size={18} />
+          </ProgressButton>
         </form>
 
-        <div className="flex items-center gap-1 mb-6" role="group" aria-label="Prediction horizon">
+        {/* horizon tabs, the pill slides under the picked one */}
+        <div ref={horizonRowRef} className="relative glide-host flex flex-wrap items-center gap-1 mb-6" role="group" aria-label="Prediction horizon">
           {HORIZONS.map((h) => (
             <button
               key={h.key}
               type="button"
+              data-glide-tab
               onClick={() => pickHorizon(h.key)}
               aria-pressed={horizon === h.key}
-              className={`px-3 py-1.5 pointer-coarse:py-3 pointer-coarse:px-4 rounded-md text-sm font-medium cursor-pointer
+              className={`whitespace-nowrap px-3 py-1.5 pointer-coarse:py-3 pointer-coarse:px-4 rounded-md text-sm font-medium cursor-pointer
                           transition-colors duration-200 ${
                 horizon === h.key
-                  ? 'bg-card-2 text-ink'
+                  ? 'text-ink'
                   : 'text-ink-mute hover:text-ink'
               }`}
             >
               {h.label}
             </button>
           ))}
+          {/* the sliding pill behind the picked horizon, only the horizon tabs count */}
+          <GlidePill hostRef={horizonRowRef} activeKey={horizon} selector='[data-glide-tab][aria-pressed="true"]' className="bg-card-2" />
+          {/* save toggle for the ticker on screen */}
           {result && (
             <button
               type="button"
+              data-magnetic
               onClick={() => void toggleSave(result.ticker)}
               aria-pressed={saved.has(result.ticker)}
               className={`ml-auto flex items-center gap-1.5 rounded-md px-3.5 py-1.5
@@ -993,12 +1030,15 @@ function App() {
                   : 'bg-accent hover:bg-accent-hi text-on-accent'
               }`}
             >
-              <StarIcon filled={saved.has(result.ticker)} />
-              {saved.has(result.ticker)
-                ? `Saved ${result.ticker}`
-                : user
-                  ? `Save ${result.ticker}`
-                  : `Save ${result.ticker} (log in)`}
+              {/* the star and the label cross fade when the save state flips */}
+              <IconSwap swapKey={saved.has(result.ticker) ? 'saved' : 'save'}>
+                <StarIcon filled={saved.has(result.ticker)} />
+                {saved.has(result.ticker)
+                  ? `Saved ${result.ticker}`
+                  : user
+                    ? `Save ${result.ticker}`
+                    : `Save ${result.ticker} (log in)`}
+              </IconSwap>
             </button>
           )}
         </div>
@@ -1034,7 +1074,6 @@ function App() {
           </div>
         )}
 
-        {loading && !result && <SkeletonResult />}
 
         {!result && !error && !loading && (
           <div className="rounded-xl bg-card-2 px-6 py-8 text-center">
@@ -1058,82 +1097,80 @@ function App() {
           </div>
         )}
 
-        {result && (
-          <div
-            className={`space-y-4 transition-opacity duration-200 motion-reduce:transition-none ${
-              loading ? 'opacity-60' : ''
-            }`}
-            aria-busy={loading}
-          >
-            <StatsRow history={result.history} />
+        {/* the result swaps from skeleton lines while a ticker loads */}
+        <SkeletonSwap loading={loading} skeleton={<SkeletonResult />}>
+          {result && (
+            <div className="space-y-4">
+              <StatsRow history={result.history} />
 
-            {/* the weekly ranker leads, the older direction calls sit underneath */}
-            <RankCard ticker={result.ticker} />
+              {/* the weekly ranker leads, the older direction calls sit underneath */}
+              <RankCard ticker={result.ticker} />
 
-            {result.history.length > 1 && (
+              {result.history.length > 1 && (
+                <Card>
+                  <PriceChart
+                    data={result.history}
+                    forecast={result.forecast ?? []}
+                    ticker={result.ticker}
+                  />
+                </Card>
+              )}
+
               <Card>
-                <PriceChart
-                  data={result.history}
-                  forecast={result.forecast ?? []}
-                  ticker={result.ticker}
-                />
-              </Card>
-            )}
-
-            <Card>
-              <div className="flex items-baseline justify-between mb-4 gap-3 flex-wrap">
-                <span className="flex items-baseline gap-2">
-                  <span className="text-xl font-mono">{result.ticker}</span>
-                  <span className="text-[11px] rounded-full bg-card-2 px-2 py-0.5 text-ink-mute">
-                    {result.sector}
+                <div className="flex items-baseline justify-between mb-4 gap-3 flex-wrap">
+                  <span className="flex items-baseline gap-2">
+                    <span className="text-xl font-mono">{result.ticker}</span>
+                    <span className="text-[11px] rounded-full bg-card-2 px-2 py-0.5 text-ink-mute">
+                      {result.sector}
+                    </span>
                   </span>
-                </span>
-                <span className="text-sm text-ink-mute shrink-0">
-                  {result.horizon_label} · as of {result.as_of_date}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-3 mb-4">
-                <span
-                  className={`text-4xl font-bold ${
-                    result.prediction === 'up' ? 'text-up' : 'text-down'
-                  }`}
-                >
-                  {result.prediction === 'up' ? 'UP' : 'DOWN'}
-                </span>
-                <span className="text-ink-mute tabular-nums">
-                  {(result.confidence * 100).toFixed(1)}% confidence
-                </span>
-              </div>
-
-              <div
-                role="meter"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={Math.round(result.probability_up * 100)}
-                aria-label="Model probability of an up move"
-                className="w-full h-2 rounded-full bg-card-2 overflow-hidden mb-5"
-              >
-                <div
-                  className="h-full bg-accent transition-[width] duration-300 motion-reduce:transition-none"
-                  style={{ width: `${result.probability_up * 100}%` }}
-                />
-              </div>
-
-              <div className={`rounded-lg px-4 py-3 mb-4 ${VERDICT_STYLES[result.signal.verdict]}`}>
-                <div className="font-semibold mb-1">
-                  Should you invest? {result.signal.label}
+                  <span className="text-sm text-ink-mute shrink-0">
+                    {result.horizon_label} · as of {result.as_of_date}
+                  </span>
                 </div>
-                <p className="text-xs opacity-80 leading-relaxed">{result.signal.detail}</p>
-              </div>
 
-              <p className="text-xs text-ink-mute leading-relaxed">{result.note}</p>
-            </Card>
+                <div className="flex items-center gap-3 mb-4">
+                  <span
+                    className={`text-4xl font-bold ${
+                      result.prediction === 'up' ? 'text-up' : 'text-down'
+                    }`}
+                  >
+                    {result.prediction === 'up' ? 'UP' : 'DOWN'}
+                  </span>
+                  <span className="text-ink-mute tabular-nums">
+                    {(result.confidence * 100).toFixed(1)}% confidence
+                  </span>
+                </div>
 
-            <ExplanationCard explanation={result.explanation ?? []} />
-            <AccuracyCard metrics={metrics} horizon={result.horizon} />
-          </div>
-        )}
+                <div
+                  role="meter"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(result.probability_up * 100)}
+                  aria-label="Model probability of an up move"
+                  className="w-full h-2 rounded-full bg-card-2 overflow-hidden mb-5"
+                >
+                  <div
+                    className="h-full bg-accent transition-[width] duration-300 motion-reduce:transition-none"
+                    style={{ width: `${result.probability_up * 100}%` }}
+                  />
+                </div>
+
+                <div className={`rounded-lg px-4 py-3 mb-4 ${VERDICT_STYLES[result.signal.verdict]}`}>
+                  <div className="font-semibold mb-1">
+                    Should you invest? {result.signal.label}
+                  </div>
+                  <p className="text-xs opacity-80 leading-relaxed">{result.signal.detail}</p>
+                </div>
+
+                <p className="text-xs text-ink-mute leading-relaxed">{result.note}</p>
+              </Card>
+
+              <ExplanationCard explanation={result.explanation ?? []} />
+              <AccuracyCard metrics={metrics} horizon={result.horizon} />
+            </div>
+          )}
+        </SkeletonSwap>
         </div>
 
         {confirmLogout && (

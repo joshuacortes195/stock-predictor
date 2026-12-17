@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { IconSwap, ProgressButton } from './ui'
 
 export interface User {
   username: string
@@ -69,7 +70,7 @@ export default function AuthPanel({ onAuthed }: AuthPanelProps) {
                       focus:ring-accent/70 transition-colors duration-200`
 
   return (
-    <div className="rounded-xl bg-card p-6 max-w-md mx-auto">
+    <div className="reveal-mask rounded-xl bg-card p-6 max-w-md mx-auto">
       <h2 className="font-semibold text-lg mb-1">
         {mode === 'login' ? 'Log in' : 'Create an account'}
       </h2>
@@ -153,10 +154,11 @@ export default function AuthPanel({ onAuthed }: AuthPanelProps) {
               onClick={() => setShowPw((s) => !s)}
               aria-pressed={showPw}
               className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-medium
-                         text-ink-mute hover:text-ink px-2 py-1.5 pointer-coarse:py-2.5
+                         text-ink-mute hover:text-ink px-2 py-1.5 pointer-coarse:py-3.5
                          cursor-pointer rounded transition-colors duration-150"
             >
-              {showPw ? 'Hide' : 'Show'}
+              {/* the show and hide label cross fades */}
+              <IconSwap swapKey={showPw ? 'hide' : 'show'}>{showPw ? 'Hide' : 'Show'}</IconSwap>
             </button>
           </div>
           <p id="auth-password-help" className="text-xs text-ink-mute mt-1.5">
@@ -164,15 +166,19 @@ export default function AuthPanel({ onAuthed }: AuthPanelProps) {
           </p>
         </div>
 
-        <button
+        {/* the submit fills like a progress bar while the login or sign up call runs */}
+        <ProgressButton
           type="submit"
+          data-magnetic
           disabled={busy}
+          pending={busy}
+          workingLabel="One moment…"
           className="w-full rounded-lg bg-accent hover:bg-accent-hi disabled:opacity-50
                      disabled:cursor-not-allowed cursor-pointer px-5 py-2.5
                      font-semibold text-on-accent transition-colors duration-200"
         >
-          {busy ? 'One moment…' : mode === 'login' ? 'Log in' : 'Sign up'}
-        </button>
+          {mode === 'login' ? 'Log in' : 'Sign up'}
+        </ProgressButton>
       </form>
 
       <p className="text-sm text-ink-mute mt-4 text-center">

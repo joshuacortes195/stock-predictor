@@ -1,5 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @import 'tailwindcss';
+/* interaction kit styles (press, glide pill, holds, skeletons) */
+@import './ui/motion.css';
 
 /* Design tokens, Robinhood-style: near-black (dark) / white (light) flat
    surfaces, a single green accent for CTAs and focus, and cards that read as
@@ -36,6 +38,13 @@
 
 :root {
   color-scheme: dark;
+
+  /* kit colors, pointed at the app tokens so light and dark both work */
+  --ui-accent: var(--color-accent); /* progress and hold fills */
+  --ui-ink: var(--color-ink); /* text the kit picks up */
+  --ui-danger: var(--color-down-deep); /* hold to confirm red */
+  --ui-pill: var(--color-card-2); /* the sliding pill behind the active tab */
+  --ui-muted: var(--color-ink-mute); /* quiet hints */
 }
 
 :root[data-theme='light'] {
@@ -71,25 +80,5 @@
   button:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
-  }
-}
-
-/* Dialog + dropdown entrances (respecting reduced motion). */
-@keyframes pop-in {
-  from {
-    opacity: 0;
-    transform: translateY(-4px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-.pop-in {
-  animation: pop-in 160ms ease-out;
-}
-@media (prefers-reduced-motion: reduce) {
-  .pop-in {
-    animation: none;
   }
 }

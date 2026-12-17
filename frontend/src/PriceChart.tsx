@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
+import { GlidePill } from './ui'
 
 export interface PricePoint {
   date: string
@@ -46,6 +47,8 @@ export default function PriceChart({ data, forecast, ticker }: PriceChartProps) 
   const svgRef = useRef<SVGSVGElement>(null)
   const [hoverIdx, setHoverIdx] = useState<number | null>(null)
   const [range, setRange] = useState<RangeKey>('6M')
+  // the range row, the pill slides inside it
+  const rangeRowRef = useRef<HTMLDivElement>(null)
 
   const shown = useMemo(() => {
     const n = RANGES.find((r) => r.key === range)?.points ?? 126
@@ -117,7 +120,8 @@ export default function PriceChart({ data, forecast, ticker }: PriceChartProps) 
         <span className="text-xs text-ink-mute">{ticker} · past {range}</span>
       </div>
 
-      <div className="flex gap-1 mb-3" role="group" aria-label="Chart range">
+      {/* range buttons, a pill slides under the picked one */}
+      <div ref={rangeRowRef} className="relative glide-host flex gap-1 mb-3" role="group" aria-label="Chart range">
         {RANGES.map((r) => (
           <button
             key={r.key}
@@ -129,13 +133,15 @@ export default function PriceChart({ data, forecast, ticker }: PriceChartProps) 
             aria-pressed={range === r.key}
             className={`px-2.5 py-1 pointer-coarse:px-4 pointer-coarse:py-3.5 rounded-md text-xs font-medium cursor-pointer transition-colors duration-200 ${
               range === r.key
-                ? 'bg-card-2 text-ink'
+                ? 'text-ink'
                 : 'text-ink-mute hover:text-ink'
             }`}
           >
             {r.key}
           </button>
         ))}
+        {/* the sliding pill behind the picked range */}
+        <GlidePill hostRef={rangeRowRef} activeKey={range} className="bg-card-2" />
       </div>
 
       <svg

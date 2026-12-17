@@ -156,7 +156,8 @@ export default function Watchlist({ onOpen, onChanged }: WatchlistProps) {
   }
 
   return (
-    <div>
+    // the whole list reveals top down when it mounts
+    <div className="reveal-mask">
       <div className="flex items-baseline justify-between mb-3">
         <h2 className="font-semibold">My watchlist</h2>
         {total !== null && (
@@ -222,7 +223,7 @@ export default function Watchlist({ onOpen, onChanged }: WatchlistProps) {
                 type="button"
                 onClick={() => setPendingRemove(item.symbol)}
                 aria-label={`Remove ${item.symbol} from watchlist`}
-                className="shrink-0 rounded-md p-2 pointer-coarse:p-3 text-ink-mute hover:text-down
+                className="shrink-0 rounded-md p-2 pointer-coarse:p-4 text-ink-mute hover:text-down
                            hover:bg-card-2 cursor-pointer transition-colors duration-150"
               >
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">

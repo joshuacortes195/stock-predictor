@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { SkeletonLines, SkeletonSwap } from './ui'
 
 // one backtest's headline numbers, from the ranker's metrics
 interface Perf {
@@ -66,51 +67,55 @@ export default function RankCard({ ticker }: { ticker: string }) {
         {data && <span className="text-sm text-ink-mute">as of {data.as_of_date}</span>}
       </div>
 
+      {/* status line while it loads, kept outside the skeleton so screen readers hear it */}
       {!data && (
-        <p className="text-sm text-ink-mute">
+        <p className="text-sm text-ink-mute mb-3">
           {warming ? 'Ranking all S&P 500 stocks, this takes about a minute after the server wakes up…' : 'Loading…'}
         </p>
       )}
 
-      {data && !data.in_universe && (
-        <p className="text-sm text-ink-mute leading-relaxed">
-          {ticker} isn't in the S&P 500, so it isn't part of the weekly ranking. The direction calls below still work for it.
-        </p>
-      )}
-
-      {data?.in_universe && data.rank != null && data.percentile != null && (
-        <>
-          <div className="flex items-baseline gap-3 mb-1">
-            <span className={`text-4xl font-bold font-mono ${data.percentile >= 0.9 ? 'text-up' : data.percentile <= 0.1 ? 'text-down' : ''}`}>
-              #{data.rank}
-            </span>
-            <span className="text-ink-mute tabular-nums">
-              of {data.total} · top {Math.max(1, Math.round((1 - data.percentile) * 100 + 0.5))}%
-            </span>
-          </div>
-          <p className="text-xs text-ink-mute mb-4">
-            {data.rank <= 20 ? 'In the top 20, the group the model would hold this week.' : 'Ranked against every other S&P 500 stock for the coming week.'}
+      {/* the body swaps from lines to the rank once it's in */}
+      <SkeletonSwap loading={!data} skeleton={<SkeletonLines lines={3} />}>
+        {data && !data.in_universe && (
+          <p className="text-sm text-ink-mute leading-relaxed">
+            {ticker} isn't in the S&P 500, so it isn't part of the weekly ranking. The direction calls below still work for it.
           </p>
-          {data.reasons && data.reasons.length > 0 && (
-            <ul className="text-sm space-y-1 mb-4">
-              {data.reasons.map((r) => (
-                <li key={r} className="flex gap-2">
-                  <span className="text-up" aria-hidden="true">↑</span>
-                  {r}
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
-      )}
+        )}
 
-      {data && hold && (
-        <p className="text-xs text-ink-mute leading-relaxed">
-          Backtest on {hold.date_range[0].slice(0, 4)}–{hold.date_range[1].slice(0, 4)}, data the model never trained on: holding the top 20 each week returned{' '}
-          {pct(hold.portfolio.annual_return)} a year after trading costs vs {hold.spy ? pct(hold.spy.annual_return) : 'n/a'} for SPY, with a worst drop of {pct(hold.portfolio.max_drawdown)}.
-          Past results don't promise future ones. Not financial advice.
-        </p>
-      )}
+        {data?.in_universe && data.rank != null && data.percentile != null && (
+          <>
+            <div className="flex items-baseline gap-3 mb-1">
+              <span className={`text-4xl font-bold font-mono ${data.percentile >= 0.9 ? 'text-up' : data.percentile <= 0.1 ? 'text-down' : ''}`}>
+                #{data.rank}
+              </span>
+              <span className="text-ink-mute tabular-nums">
+                of {data.total} · top {Math.max(1, Math.round((1 - data.percentile) * 100 + 0.5))}%
+              </span>
+            </div>
+            <p className="text-xs text-ink-mute mb-4">
+              {data.rank <= 20 ? 'In the top 20, the group the model would hold this week.' : 'Ranked against every other S&P 500 stock for the coming week.'}
+            </p>
+            {data.reasons && data.reasons.length > 0 && (
+              <ul className="text-sm space-y-1 mb-4">
+                {data.reasons.map((r) => (
+                  <li key={r} className="flex gap-2">
+                    <span className="text-up" aria-hidden="true">↑</span>
+                    {r}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+
+        {data && hold && (
+          <p className="text-xs text-ink-mute leading-relaxed">
+            Backtest on {hold.date_range[0].slice(0, 4)}–{hold.date_range[1].slice(0, 4)}, data the model never trained on: holding the top 20 each week returned{' '}
+            {pct(hold.portfolio.annual_return)} a year after trading costs vs {hold.spy ? pct(hold.spy.annual_return) : 'n/a'} for SPY, with a worst drop of {pct(hold.portfolio.max_drawdown)}.
+            Past results don't promise future ones. Not financial advice.
+          </p>
+        )}
+      </SkeletonSwap>
     </div>
   )
 }
