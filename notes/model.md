@@ -469,3 +469,22 @@ Nothing changed: no open ideas, no failed branches of mine, and up-day-share, se
 
 ## 2026-12-18: skipped this run (later)
 Nothing changed: no open ideas, no failed branches of mine, and up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3). Proposals already has 3 new. Nothing started.
+
+## 2026-12-18: 4-week-ahead model in the blend (not shipped)
+Idea from the list (approved pitch multi-horizon-target). Added a third LightGBM regressor trained on each stock's 4-week-ahead open-to-open return rank and averaged its week ranks into the blend at equal thirds. 4-week labels are only used once known (label_end of the row 3 weeks later <= ranking night). Same params, refit every 26 weeks, 5 bps per side, selection 2018-2023. Scratch script, nothing committed. Fresh data pull, so baseline differs slightly from the stored metrics.
+
+| config | sel IC | sel Sharpe | ann return | max DD | turnover |
+|---|---|---|---|---|---|
+| baseline (return + risk models) | 0.0244 | 0.60 | 14.3% | -39.9% | 0.65 |
+| A: + 4w raw return model, thirds | 0.0302 | 0.66 | 17.3% | -44.2% | 0.59 |
+| B: + 4w vol-adjusted model, thirds | 0.0271 | 0.76 | 18.1% | -38.3% | 0.58 |
+| ref: the two 4w models alone | 0.0327 | 0.72 | 17.7% | -40.9% | 0.46 |
+
+The reference row was a third look at the same years, so 3 of 4 configs used. B had the best Sharpe and drawdown, so I took B to the holdout once (baseline run on the same data):
+
+| holdout 2024+ | IC | Sharpe | ann return | max DD | turnover |
+|---|---|---|---|---|---|
+| baseline | 0.0334 | 1.16 | 26.4% | -25.3% | 0.66 |
+| B | 0.0267 | 1.30 | 25.1% | -21.6% | 0.57 |
+
+Verdict: not shipped. Sharpe, drawdown and turnover got better but return and IC got worse on the holdout, so it didn't clearly hold up, and 3 branches (up-day-share, seed-bagging, skew-feature) are still waiting for Josh anyway. The 4w models alone have the highest selection IC and lowest turnover, which is why I pitched a rank-agreement idea. No branch. Holdout used once.

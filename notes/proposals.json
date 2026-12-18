@@ -187,5 +187,13 @@
     "size": "small",
     "status": "approved",
     "queued": true
+  },
+  {
+    "id": "rank-average-top-bonus",
+    "title": "Cap how far one model can drag a stock down",
+    "pitch": "Instead of averaging the models' ranks, score each stock by its worst-model rank blended 50/50 with the average, so a pick needs every model to at least be okay with it. Test on 2018 to 2023 only with 2 configs.",
+    "why": "The 4-week models cut turnover and drawdown, which hints that picks all models agree on are steadier.",
+    "size": "small",
+    "status": "new"
   }
 ]
