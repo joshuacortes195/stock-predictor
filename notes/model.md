@@ -499,3 +499,8 @@ Idea from the list (approved pitch market-breadth-features). Added breadth (shar
 | B: breadth only | 0.0253 | 0.65 | 15.4% | -41.4% |
 
 2 of 4 configs used. Both lost on Sharpe, A also lost IC, so no holdout look. Verdict: ruled out, trees don't get anything from extra regime features. No branch. up-day-share, seed-bagging and skew-feature are still waiting for Josh. Side note: idio_vol_63 is already a feature in the ranker, so the open idio-vol idea needs a different angle (probably the 21-day version or a market-model residual with a shorter beta window).
+
+## 2026-12-18: idiosyncratic volatility (did not finish)
+Idea from the list (approved pitch idio-vol-feature). idio_vol_63 (63-day std of the return left after removing the 252-day beta) is already a feature, so I planned two different versions: A adds a 21-day residual vol (beta_252), B adds a 63-day residual vol using a 126-day beta. Baseline plus A and B ran in parallel as scratch scripts on a fresh data pull, same lgbm_blend params, refit every 26 weeks, 5 bps per side, selection 2018-2023.
+
+No numbers. Three lightgbm jobs on 4 cores with n_jobs=-1 fought over the cpu and none finished in about 50 minutes, so I killed them. Configs used: 0 of 4 counted (nothing was scored, holdout not looked at). Verdict: nothing learned, nothing shipped, no branch. Next time run the configs one after another, not in parallel, and the idea stays open. up-day-share, seed-bagging and skew-feature are still waiting for Josh.
