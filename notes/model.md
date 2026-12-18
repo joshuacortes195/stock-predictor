@@ -504,3 +504,14 @@ Idea from the list (approved pitch market-breadth-features). Added breadth (shar
 Idea from the list (approved pitch idio-vol-feature). idio_vol_63 (63-day std of the return left after removing the 252-day beta) is already a feature, so I planned two different versions: A adds a 21-day residual vol (beta_252), B adds a 63-day residual vol using a 126-day beta. Baseline plus A and B ran in parallel as scratch scripts on a fresh data pull, same lgbm_blend params, refit every 26 weeks, 5 bps per side, selection 2018-2023.
 
 No numbers. Three lightgbm jobs on 4 cores with n_jobs=-1 fought over the cpu and none finished in about 50 minutes, so I killed them. Configs used: 0 of 4 counted (nothing was scored, holdout not looked at). Verdict: nothing learned, nothing shipped, no branch. Next time run the configs one after another, not in parallel, and the idea stays open. up-day-share, seed-bagging and skew-feature are still waiting for Josh.
+
+## 2026-12-18: idiosyncratic volatility (not shipped)
+Idea from the list (approved pitch idio-vol-feature). idio_vol_63 is already a feature, so I tried two other versions, run one after another this time. Same lgbm_blend params, refit every 26 weeks, 5 bps per side, selection 2018-2023, fresh data pull. Scratch script, nothing committed.
+
+| config | sel IC | sel Sharpe | ann return | max DD |
+|---|---|---|---|---|
+| baseline | 0.0248 | 0.63 | 15.0% | -39.4% |
+| A: + 21-day residual vol (beta 252) | 0.0234 | 0.66 | 15.8% | -39.5% |
+| B: + 63-day residual vol with 126-day beta | 0.0240 | 0.58 | 13.3% | -41.3% |
+
+2 of 4 configs used. A moved Sharpe up a bit but IC went down, which is inside noise, so I don't count it as a win. Holdout not looked at. Verdict: ruled out, no branch. up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3). Added one pitch (skip-riskiest-fifth).

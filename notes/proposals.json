@@ -203,5 +203,13 @@
     "why": "Fresher fits may track the market better, and nobody has checked the refit gap yet.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "skip-riskiest-fifth",
+    "title": "Skip the riskiest fifth of stocks before picking the top 20",
+    "pitch": "Before choosing the top 20, drop the 20 percent of stocks with the highest 63-day volatility, then apply the usual rules. Test on 2018 to 2023 only with 2 configs (20 and 10 percent). This changes the portfolio rules, so it would be held for your go.",
+    "why": "The worst drawdowns come from a few very volatile picks, and cutting them might help max drawdown at little cost to return.",
+    "size": "medium",
+    "status": "new"
   }
 ]
