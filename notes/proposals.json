@@ -195,5 +195,13 @@
     "why": "The 4-week models cut turnover and drawdown, which hints that picks all models agree on are steadier.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "refit-13-weeks",
+    "title": "Refit the models every 13 weeks instead of 26",
+    "pitch": "Run the same walk-forward with a refit every 13 weeks and compare to every 26 on 2018 to 2023 only, 2 configs (13 and 52).",
+    "why": "Fresher fits may track the market better, and nobody has checked the refit gap yet.",
+    "size": "small",
+    "status": "new"
   }
 ]

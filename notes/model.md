@@ -488,3 +488,14 @@ The reference row was a third look at the same years, so 3 of 4 configs used. B 
 | B | 0.0267 | 1.30 | 25.1% | -21.6% | 0.57 |
 
 Verdict: not shipped. Sharpe, drawdown and turnover got better but return and IC got worse on the holdout, so it didn't clearly hold up, and 3 branches (up-day-share, seed-bagging, skew-feature) are still waiting for Josh anyway. The 4w models alone have the highest selection IC and lowest turnover, which is why I pitched a rank-agreement idea. No branch. Holdout used once.
+
+## 2026-12-18: market breadth and dispersion features (not shipped)
+Idea from the list (approved pitch market-breadth-features). Added breadth (share of stocks with close above their 200-day average, per day) and dispersion (cross-sectional std of 21-day returns) as two market-level features next to the vix ones, using only data up to that day's close. Same lgbm_blend params, refit every 26 weeks, 5 bps per side, selection 2018-2023. Scratch script, nothing committed. Fresh data pull again, so the baseline moved a bit from the stored metrics.
+
+| config | sel IC | sel Sharpe | ann return | max DD |
+|---|---|---|---|---|
+| baseline | 0.0248 | 0.72 | 18.0% | -40.7% |
+| A: breadth + dispersion | 0.0184 | 0.60 | 14.3% | -43.8% |
+| B: breadth only | 0.0253 | 0.65 | 15.4% | -41.4% |
+
+2 of 4 configs used. Both lost on Sharpe, A also lost IC, so no holdout look. Verdict: ruled out, trees don't get anything from extra regime features. No branch. up-day-share, seed-bagging and skew-feature are still waiting for Josh. Side note: idio_vol_63 is already a feature in the ranker, so the open idio-vol idea needs a different angle (probably the 21-day version or a market-model residual with a shorter beta window).
