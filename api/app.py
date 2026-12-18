@@ -63,6 +63,9 @@ MODEL_NOTE = (
     "outside the S&P 500 training set is unverified."
 )
 
+# shown when yahoo or the network fails, the user can just try again
+TRY_AGAIN_ERROR = "Could not fetch data for that ticker right now — try again later."
+
 FEATURE_LABELS = {
     "ret_0": "Today's return",
     "ret_lag_1": "Yesterday's return",
@@ -393,6 +396,14 @@ def metrics():
     return jsonify(METRICS)
 
 
+# the s&p 500 symbols we know about, used to tell a typo from a bad day at yahoo
+def _known_symbols() -> set[str]:
+    try:
+        return {c["symbol"] for c in _cached(_tickers_cache, TICKERS_TTL_SECONDS, get_sp500_constituents)}
+    except Exception:
+        return set()
+
+
 @app.get("/api/tickers")
 def tickers():
     constituents = _cached(_tickers_cache, TICKERS_TTL_SECONDS, get_sp500_constituents)
@@ -442,8 +453,21 @@ def predict():
     if horizon not in MODELS:
         return jsonify({"error": f"Invalid horizon — use one of {sorted(MODELS)}."}), 400
 
+    # the price fetch gets its own try so an empty answer can be sorted into bad symbol or yahoo trouble
     try:
         history = _fetch_with_retry(lambda: fetch_recent_ohlcv(ticker, period="1y"))
+    except ValueError:
+        # a symbol off the s&p 500 list that yahoo has nothing for is the user's typo (400),
+        # a listed one with no data is yahoo's problem (502)
+        if ticker in _known_symbols():
+            app.logger.warning("No price data for listed ticker %s", ticker)
+            return jsonify({"error": TRY_AGAIN_ERROR}), 502
+        return jsonify({"error": f"No data for '{ticker}', check the symbol."}), 400
+    except Exception:
+        app.logger.exception("Prediction failed for ticker %s", ticker)
+        return jsonify({"error": TRY_AGAIN_ERROR}), 502
+
+    try:
         market = _cached(
             _market_cache,
             MARKET_TTL_SECONDS,
@@ -454,7 +478,7 @@ def predict():
         return jsonify({"error": str(e)}), 400
     except Exception:
         app.logger.exception("Prediction failed for ticker %s", ticker)
-        return jsonify({"error": "Could not fetch data for that ticker right now — try again later."}), 502
+        return jsonify({"error": TRY_AGAIN_ERROR}), 502
 
     model = MODELS[horizon]
     proba_up = float(model.predict_proba(features.to_frame().T)[0, 1])

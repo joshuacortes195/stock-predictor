@@ -5,6 +5,7 @@ import AccountPanel from './AccountPanel'
 import Watchlist from './Watchlist'
 import ConfirmDialog from './ConfirmDialog'
 import RankCard from './RankCard'
+import { HORIZONS, type Horizon } from './horizons'
 import { FocusStage, GlidePill, IconSwap, ProgressButton, SkeletonSwap, useOriginFrom, usePresence } from './ui'
 
 interface Signal {
@@ -54,14 +55,6 @@ interface HorizonMetrics {
 interface Metrics {
   horizons: Record<string, HorizonMetrics>
 }
-
-export type Horizon = '1d' | '1w' | '1m'
-
-export const HORIZONS: { key: Horizon; label: string }[] = [
-  { key: '1d', label: 'Next day' },
-  { key: '1w', label: 'Next week' },
-  { key: '1m', label: 'Next month' },
-]
 
 const VERDICT_STYLES: Record<Signal['verdict'], string> = {
   no_edge: 'bg-card-2 text-ink',
@@ -994,28 +987,31 @@ function App() {
           </ProgressButton>
         </form>
 
-        {/* horizon tabs, the pill slides under the picked one */}
-        <div ref={horizonRowRef} className="relative glide-host flex flex-wrap items-center gap-1 mb-6" role="group" aria-label="Prediction horizon">
-          {HORIZONS.map((h) => (
-            <button
-              key={h.key}
-              type="button"
-              data-glide-tab
-              onClick={() => pickHorizon(h.key)}
-              aria-pressed={horizon === h.key}
-              className={`whitespace-nowrap px-3 py-1.5 pointer-coarse:py-3 pointer-coarse:px-4 rounded-md text-sm font-medium cursor-pointer
-                          transition-colors duration-200 ${
-                horizon === h.key
-                  ? 'text-ink'
-                  : 'text-ink-mute hover:text-ink'
-              }`}
-            >
-              {h.label}
-            </button>
-          ))}
-          {/* the sliding pill behind the picked horizon, only the horizon tabs count */}
-          <GlidePill hostRef={horizonRowRef} activeKey={horizon} selector='[data-glide-tab][aria-pressed="true"]' className="bg-card-2" />
-          {/* save toggle for the ticker on screen */}
+        {/* horizon tabs on the left, save toggle on the right, the save toggle drops under the tabs on phones */}
+        <div className="flex flex-wrap items-center gap-x-1 gap-y-2 mb-6">
+          {/* horizon tabs, the pill slides under the picked one */}
+          <div ref={horizonRowRef} className="relative glide-host flex flex-wrap items-center gap-1" role="group" aria-label="Prediction horizon">
+            {HORIZONS.map((h) => (
+              <button
+                key={h.key}
+                type="button"
+                data-glide-tab
+                onClick={() => pickHorizon(h.key)}
+                aria-pressed={horizon === h.key}
+                className={`whitespace-nowrap px-3 py-1.5 pointer-coarse:py-3 pointer-coarse:px-4 rounded-md text-sm font-medium cursor-pointer
+                            transition-colors duration-200 ${
+                  horizon === h.key
+                    ? 'text-ink'
+                    : 'text-ink-mute hover:text-ink'
+                }`}
+              >
+                {h.label}
+              </button>
+            ))}
+            {/* the sliding pill behind the picked horizon, only the horizon tabs count */}
+            <GlidePill hostRef={horizonRowRef} activeKey={horizon} selector='[data-glide-tab][aria-pressed="true"]' className="bg-card-2" />
+          </div>
+          {/* save toggle for the ticker on screen, sits outside the horizon group */}
           {result && (
             <button
               type="button"

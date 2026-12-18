@@ -10,6 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from api import app as api_app
+from stock_predictor import data
+from yfinance.exceptions import YFRateLimitError
 
 
 @pytest.fixture()
@@ -191,3 +193,56 @@ def test_security_headers_present(client):
     resp = client.get("/api/health")
     assert resp.headers["X-Content-Type-Options"] == "nosniff"
     assert resp.headers["Cache-Control"] == "no-store"
+
+
+# swaps yfinance's Ticker for one whose history() returns `outcome`, or raises it when it's an exception
+def _fake_yf(monkeypatch, outcome):
+    class FakeTicker:
+        def __init__(self, symbol):
+            self.symbol = symbol
+
+        def history(self, **kwargs):
+            if isinstance(outcome, Exception):
+                raise outcome
+            return outcome
+
+    monkeypatch.setattr(data.yf, "Ticker", FakeTicker)
+    # keeps the retry sleeps out of the test run
+    monkeypatch.setattr(data.time, "sleep", lambda s: None)
+
+
+# a small stand-in for the s&p 500 list so the known-symbol check needs no wikipedia call
+def _known(monkeypatch):
+    monkeypatch.setattr(api_app, "get_sp500_constituents", lambda: [{"symbol": "AAPL"}])
+
+
+def test_empty_frame_for_unknown_symbol_is_400(client, monkeypatch):
+    _known(monkeypatch)
+    _fake_yf(monkeypatch, pd.DataFrame())
+    resp = client.get("/api/predict?ticker=QZQZQZ")
+    assert resp.status_code == 400
+    assert "check the symbol" in resp.get_json()["error"]
+
+
+def test_exception_for_unknown_symbol_is_400(client, monkeypatch):
+    _known(monkeypatch)
+    _fake_yf(monkeypatch, KeyError("chart"))
+    resp = client.get("/api/predict?ticker=QZQZQZ")
+    assert resp.status_code == 400
+    assert "check the symbol" in resp.get_json()["error"]
+
+
+def test_rate_limit_is_502_not_a_bad_symbol(client, monkeypatch):
+    _known(monkeypatch)
+    _fake_yf(monkeypatch, YFRateLimitError())
+    resp = client.get("/api/predict?ticker=QZQZQZ")
+    assert resp.status_code == 502
+    assert "try again later" in resp.get_json()["error"]
+
+
+def test_listed_ticker_with_no_data_is_502(client, monkeypatch):
+    _known(monkeypatch)
+    _fake_yf(monkeypatch, pd.DataFrame())
+    resp = client.get("/api/predict?ticker=AAPL")
+    assert resp.status_code == 502
+    assert "try again later" in resp.get_json()["error"]

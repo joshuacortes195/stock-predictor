@@ -10,12 +10,18 @@ scripts/download_data.py and the Flask API in api/app.py).
 from __future__ import annotations
 
 import io
+import logging
 import re
+import time
 from pathlib import Path
 
 import pandas as pd
 import requests
 import yfinance as yf
+from yfinance.exceptions import YFRateLimitError
+
+# module logger for the warnings in this file
+logger = logging.getLogger(__name__)
 
 WIKI_SP500_URL = "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"
 _BROWSER_HEADERS = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"}
@@ -57,7 +63,7 @@ def _trusted_constituents(rows: list[dict], history_path: Path) -> list[dict]:
     # says what got dropped so a rename the history file hasn't caught up with shows in the logs
     dropped = sorted({r["symbol"] for r in rows} - {r["symbol"] for r in kept})
     if dropped:
-        print(f"left out of the s&p 500 list, not in the index history: {', '.join(dropped)}")
+        logger.warning("left out of the s&p 500 list, not in the index history: %s", ", ".join(dropped))
     return kept
 
 
@@ -149,15 +155,36 @@ def fetch_market_context(
     return closes.sort_values("date").reset_index(drop=True)
 
 
-def fetch_recent_ohlcv(ticker: str, period: str = "9mo") -> pd.DataFrame:
+# rate limits and network trouble, the ones that should stay a 502 and not look like a bad symbol
+def _is_transient(exc: Exception) -> bool:
+    if isinstance(exc, (YFRateLimitError, requests.RequestException, OSError)):
+        return True
+    return "429" in str(exc) or "too many requests" in str(exc).lower()
+
+
+def fetch_recent_ohlcv(ticker: str, period: str = "9mo", attempts: int = 3, base_delay: float = 0.6) -> pd.DataFrame:
     """Recent daily OHLCV for a single ticker, for live inference.
 
     ~9 months comfortably covers the 20-trading-day rolling windows the
     feature pipeline needs, for any ticker a user requests — not just ones
     seen during training.
     """
-    hist = yf.Ticker(ticker).history(period=period, auto_adjust=True)
-    if hist.empty:
+    # yahoo answers an unknown symbol with an empty frame or an odd yfinance error,
+    # so those get a few quick retries and then become a ValueError (a 400 for the user)
+    hist = None
+    for attempt in range(attempts):
+        try:
+            hist = yf.Ticker(ticker).history(period=period, auto_adjust=True)
+        except Exception as exc:
+            # rate limits and network errors go straight up so the api can say try again later
+            if _is_transient(exc):
+                raise
+            hist = None
+        if hist is not None and not hist.empty:
+            break
+        if attempt < attempts - 1:
+            time.sleep(base_delay * (attempt + 1))
+    if hist is None or hist.empty:
         raise ValueError(f"No data returned for ticker '{ticker}' — check the symbol.")
     hist = hist.reset_index()
     hist = hist.rename(columns={
