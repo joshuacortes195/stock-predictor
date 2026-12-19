@@ -532,3 +532,14 @@ Idea from the list (approved pitch refit-13-weeks). Ran the same lgbm_blend walk
 | B: refit 52 | 0.0212 | 0.56 | 12.6% | -39.0% |
 
 2 of 4 configs used. Neither beat the baseline, so no holdout look. Verdict: ruled out, 26 weeks is fine and fresher fits don't help. No branch. up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3). Added one pitch (recent-weight-training).
+
+## 2026-12-19: skip the riskiest fifth of stocks (not shipped)
+Idea from the list (approved pitch skip-riskiest-fifth, changes the portfolio rules so it would have been held for Josh). Used the same walk-forward lgbm_blend scores (refit 26 weeks), then before picking the top 20 I dropped the stocks in the top 20% (A) or top 10% (B) of that week's 63-day volatility rank, dropped stocks can't be held either. Same rules and 5 bps after that. Fresh data pull, scratch script, nothing committed. IC is measured on the filtered universe.
+
+| config | sel IC | sel Sharpe | ann return | max DD | turnover |
+|---|---|---|---|---|---|
+| baseline | 0.0242 | 0.67 | 16.4% | -39.5% | 0.65 |
+| A: skip top 20% vol | 0.0227 | 0.80 | 17.4% | -36.4% | 0.62 |
+| B: skip top 10% vol | 0.0249 | 0.72 | 16.1% | -37.9% | 0.64 |
+
+2 of 4 configs used. A beat the baseline on the selection years, so I looked at the holdout once for A: baseline +29.2%/yr, Sharpe 1.32, IC 0.035, max DD -21.6%; A +21.9%/yr, Sharpe 1.14, IC 0.030, max DD -19.9%. Return fell by 7 points, so it did get worse on the holdout. Verdict: ruled out, no branch, nothing changed after seeing the holdout. It's another case of a selection win that doesn't hold (the high vol stocks paid off in 2024-2026). up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3), so nothing could have been pushed anyway. Added one pitch (calendar-features).

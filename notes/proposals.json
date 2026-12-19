@@ -221,5 +221,13 @@
     "why": "Newer weeks may say more about today's market without throwing old data away like the rolling window did.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "calendar-features",
+    "title": "Add month and turn-of-month calendar features",
+    "pitch": "Add the ranking week's month and a flag for the last week of the month as market features, and test on 2018 to 2023 only with 2 configs (month only, month plus turn-of-month).",
+    "why": "Stock picking may work differently around month ends and in certain months, and the trees can't see the calendar today.",
+    "size": "small",
+    "status": "new"
   }
 ]
