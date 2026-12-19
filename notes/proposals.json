@@ -229,5 +229,13 @@
     "why": "Stock picking may work differently around month ends and in certain months, and the trees can't see the calendar today.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "monotone-constraints",
+    "title": "Force momentum features to only help, never hurt",
+    "pitch": "Add monotone constraints in the trees so a higher 12-1 and 6-1 momentum rank can never lower a stock's score, then compare on 2018 to 2023 only with 2 configs (momentum only, momentum plus low volatility).",
+    "why": "Constraints stop the trees from fitting noisy wiggles in features where the direction is well known.",
+    "size": "small",
+    "status": "new"
   }
 ]

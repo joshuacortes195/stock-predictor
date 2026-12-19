@@ -543,3 +543,6 @@ Idea from the list (approved pitch skip-riskiest-fifth, changes the portfolio ru
 | B: skip top 10% vol | 0.0249 | 0.72 | 16.1% | -37.9% | 0.64 |
 
 2 of 4 configs used. A beat the baseline on the selection years, so I looked at the holdout once for A: baseline +29.2%/yr, Sharpe 1.32, IC 0.035, max DD -21.6%; A +21.9%/yr, Sharpe 1.14, IC 0.030, max DD -19.9%. Return fell by 7 points, so it did get worse on the holdout. Verdict: ruled out, no branch, nothing changed after seeing the holdout. It's another case of a selection win that doesn't hold (the high vol stocks paid off in 2024-2026). up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3), so nothing could have been pushed anyway. Added one pitch (calendar-features).
+
+## 2026-12-19: skipped this run (second today)
+Nothing changed: no open ideas, no failed branches of mine, and up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3), so anything I found couldn't be pushed anyway. Didn't start research. Added one pitch (monotone-constraints) since proposals was down to 2 new.
