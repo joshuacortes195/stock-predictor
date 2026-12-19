@@ -213,5 +213,13 @@
     "size": "medium",
     "status": "approved",
     "queued": true
+  },
+  {
+    "id": "recent-weight-training",
+    "title": "Weight recent weeks more when training",
+    "pitch": "Give each training week a weight that halves every 4 years (and every 2 years) instead of equal weight, and compare on 2018 to 2023 only with 2 configs.",
+    "why": "Newer weeks may say more about today's market without throwing old data away like the rolling window did.",
+    "size": "small",
+    "status": "new"
   }
 ]

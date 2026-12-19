@@ -521,3 +521,14 @@ Nothing changed: no open ideas, no failed branches of mine, and up-day-share, se
 
 ## 2026-12-18: skipped this run (fourth today)
 Nothing changed: no open ideas, no failed branches of mine, and up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3). Proposals already has 3 new. Nothing started.
+
+## 2026-12-19: refit gap 13 vs 26 vs 52 weeks (not shipped)
+Idea from the list (approved pitch refit-13-weeks). Ran the same lgbm_blend walk-forward on the selection years 2018-2023 with refit every 13, 26 (baseline) and 52 weeks, 5 bps per side, nothing else changed. Fresh data pull. Scratch script, nothing committed.
+
+| config | sel IC | sel Sharpe | ann return | max DD |
+|---|---|---|---|---|
+| baseline, refit 26 | 0.0253 | 0.59 | 13.7% | -39.0% |
+| A: refit 13 | 0.0240 | 0.58 | 13.1% | -39.0% |
+| B: refit 52 | 0.0212 | 0.56 | 12.6% | -39.0% |
+
+2 of 4 configs used. Neither beat the baseline, so no holdout look. Verdict: ruled out, 26 weeks is fine and fresher fits don't help. No branch. up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3). Added one pitch (recent-weight-training).
