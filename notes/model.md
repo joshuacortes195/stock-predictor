@@ -515,3 +515,6 @@ Idea from the list (approved pitch idio-vol-feature). idio_vol_63 is already a f
 | B: + 63-day residual vol with 126-day beta | 0.0240 | 0.58 | 13.3% | -41.3% |
 
 2 of 4 configs used. A moved Sharpe up a bit but IC went down, which is inside noise, so I don't count it as a win. Holdout not looked at. Verdict: ruled out, no branch. up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3). Added one pitch (skip-riskiest-fifth).
+
+## 2026-12-18: skipped this run (third)
+Nothing changed: no open ideas, no failed branches of mine, and up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3). Proposals already has 3 new. Nothing started.
