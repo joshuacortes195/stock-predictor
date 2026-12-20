@@ -256,5 +256,13 @@
     "why": "The tree count was never tuned, and returns are noisy enough that stopping earlier might hold up better.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "column-sampling",
+    "title": "Try less column sampling in the trees",
+    "pitch": "Retrain the blend with colsample_bytree 0.4 and 0.5 instead of 0.7 and compare on 2018 to 2023 only, same refits and costs.",
+    "why": "Seeing fewer features per tree forces the trees to spread across the weak signals instead of leaning on a few.",
+    "size": "small",
+    "status": "new"
   }
 ]

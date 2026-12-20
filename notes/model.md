@@ -573,3 +573,14 @@ Idea from the list (approved pitch calendar-features). Added cal_month (1 to 12)
 2 of 4 configs used. B beat the baseline on Sharpe and IC, so I looked at the holdout once, for B and the baseline: baseline +19.7%/yr, Sharpe 0.99, IC 0.0299, max DD -21.5%; B +26.5%/yr, Sharpe 1.22, IC 0.0318, max DD -22.8%. Better on the holdout too, nothing adjusted after seeing it. Caveat: month as a number is a pretty flexible feature with only about 13 years of data, so I'd watch that it isn't just fitting a few lucky Decembers.
 
 Verdict: wins on both, but I did not push a branch because up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3). The change (ranking.py features plus one test, pytest 88 passed) is saved as notes/patches/calendar-features.patch on this branch, apply it with git apply on master to make improve/calendar-features once a slot frees up. Added one pitch (tree-count).
+
+## 2026-12-20: monotone constraints on momentum (not shipped)
+Idea from the list (approved pitch monotone-constraints). Set LightGBM monotone_constraints on both lgbm_blend models so a higher rank on the feature can't lower the score. Same params, refit every 26 weeks, 5 bps per side, selection 2018-2023, fresh data pull. Scratch code only, nothing committed.
+
+| config | sel IC | sel Sharpe | ann return | max DD |
+|---|---|---|---|---|
+| baseline | 0.0258 | 0.68 | 16.9% | -39.2% |
+| A: mom_12_1 and mom_6_1 increasing | 0.0220 | 0.59 | 13.9% | -42.0% |
+| B: A plus vol_63 decreasing | 0.0225 | 0.57 | 12.8% | -42.6% |
+
+2 of 4 configs used. Both lost on Sharpe, IC and drawdown, so the trees were getting something out of the non-monotone shapes in momentum. Holdout not looked at. Verdict: ruled out, no branch. up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3). Added one pitch (column-sampling).
