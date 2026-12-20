@@ -560,3 +560,16 @@ Idea from the list (approved pitch recent-weight-training). Gave each training w
 | B: half life 2 years | 0.0139 | 0.50 | 11.5% | -49.4% |
 
 2 of 4 configs used. Both lost clearly and got worse the shorter the half life, same story as the rolling window: old weeks help. Holdout not looked at. Verdict: ruled out, no branch. up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3). Added one pitch (drop-market-features).
+
+## 2026-12-20: month and turn-of-month calendar features (won, but not pushed)
+Idea from the list (approved pitch calendar-features). Added cal_month (1 to 12) and cal_tom (1 when the ranking day is in the last 7 days of its month, i.e. a week later is a new month) as extra features next to the market ones. Both come from the ranking date only. Same lgbm_blend params, refit every 26 weeks, 5 bps per side, selection 2018-2023, fresh data pull.
+
+| config | sel IC | sel Sharpe | ann return | max DD |
+|---|---|---|---|---|
+| baseline | 0.0251 | 0.69 | 17.2% | -38.7% |
+| A: + month | 0.0266 | 0.65 | 15.5% | -37.9% |
+| B: + month + turn-of-month | 0.0263 | 0.77 | 19.3% | -37.2% |
+
+2 of 4 configs used. B beat the baseline on Sharpe and IC, so I looked at the holdout once, for B and the baseline: baseline +19.7%/yr, Sharpe 0.99, IC 0.0299, max DD -21.5%; B +26.5%/yr, Sharpe 1.22, IC 0.0318, max DD -22.8%. Better on the holdout too, nothing adjusted after seeing it. Caveat: month as a number is a pretty flexible feature with only about 13 years of data, so I'd watch that it isn't just fitting a few lucky Decembers.
+
+Verdict: wins on both, but I did not push a branch because up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3). The change (ranking.py features plus one test, pytest 88 passed) is saved as notes/patches/calendar-features.patch on this branch, apply it with git apply on master to make improve/calendar-features once a slot frees up. Added one pitch (tree-count).

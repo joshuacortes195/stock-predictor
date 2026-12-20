@@ -1,0 +1,61 @@
+diff --git a/src/stock_predictor/ranking.py b/src/stock_predictor/ranking.py
+index 9663bdc..e0e3c72 100644
+--- a/src/stock_predictor/ranking.py
++++ b/src/stock_predictor/ranking.py
+@@ -26,7 +26,9 @@ STOCK_FEATURES = [
+ ]
+ # market mood, the same for every stock in a week, lets the trees learn what works in calm vs scary markets
+ MARKET_FEATURES = ["mkt_r_21", "mkt_vol_21", "vix_close", "vix_chg_21"]
+-FEATURES = STOCK_FEATURES + MARKET_FEATURES + ["sector"]
++# calendar of the ranking day, known on the day itself
++CALENDAR_FEATURES = ["cal_month", "cal_tom"]
++FEATURES = STOCK_FEATURES + MARKET_FEATURES + CALENDAR_FEATURES + ["sector"]
+ 
+ # plain words for each feature, used for the "why" next to each pick
+ FEATURE_LABELS = {
+@@ -133,6 +135,9 @@ def _cross_sectional(w: pd.DataFrame) -> pd.DataFrame:
+     for f in STOCK_FEATURES:
+         w[f] = w.groupby("date")[f].rank(pct=True) - 0.5
+     w["sector"] = pd.Categorical(w["sector"], categories=SECTORS)
++    # month number, and a flag when the ranking day is in the last week of its month
++    w["cal_month"] = w["date"].dt.month.astype(float)
++    w["cal_tom"] = ((w["date"] + pd.Timedelta(days=7)).dt.month != w["date"].dt.month).astype(float)
+     return w
+ 
+ 
+@@ -250,7 +255,7 @@ class RankerModel:
+     def _matrix(self, df: pd.DataFrame) -> pd.DataFrame:
+         X = df[self.features]
+         if self.kind == "ridge":
+-            num = X.drop(columns=["sector"]).fillna(0.0)
++            num = X.drop(columns=["sector"] + [c for c in CALENDAR_FEATURES if c in X]).fillna(0.0)
+             # market features are on their own scales, so they're clipped to a sane range
+             for f in MARKET_FEATURES:
+                 num[f] = num[f].clip(-1, 1) if f != "vix_close" else (num[f] - 20) / 10
+@@ -311,7 +316,7 @@ class RankerModel:
+                     break
+                 name = names[j]
+                 # market mood is the same for every stock, so it never explains why one stock beats another
+-                if name in MARKET_FEATURES:
++                if name in MARKET_FEATURES or name in CALENDAR_FEATURES:
+                     continue
+                 base = name if name in FEATURE_LABELS else "sector"
+                 # the sector itself gets named, e.g. "Energy sector"
+diff --git a/tests/test_ranking.py b/tests/test_ranking.py
+index f25ec0d..1a23a8a 100644
+--- a/tests/test_ranking.py
++++ b/tests/test_ranking.py
+@@ -221,3 +221,13 @@ def test_backtest_skips_weeks_without_results(data):
+     bt = backtest(w, "s", n=3, sector_cap=3)
+     assert bt["date"].max() < w["date"].max()
+     assert set(bt["date"]) == set(w.loc[w["fwd_ret"].notna(), "date"])
++
++
++def test_calendar_features_come_from_the_ranking_day_only(data):
++    w = data[4]
++    assert w["cal_month"].between(1, 12).all()
++    d = w["date"]
++    # flag is on exactly when a week later is a different month
++    expect = ((d + pd.Timedelta(days=7)).dt.month != d.dt.month).astype(float)
++    assert (w["cal_tom"] == expect).all()
++    assert (w["cal_month"] == d.dt.month).all()
