@@ -240,5 +240,13 @@
     "size": "small",
     "status": "approved",
     "queued": true
+  },
+  {
+    "id": "drop-market-features",
+    "title": "Try dropping the market-level features",
+    "pitch": "Retrain the blend without the index return and VIX features so the trees only see per-stock ranks, and test on 2018 to 2023 only with 2 configs (drop vix only, drop all market features).",
+    "why": "Market features are the same for every stock in a week, so the trees may just use them to overfit regimes.",
+    "size": "small",
+    "status": "new"
   }
 ]

@@ -549,3 +549,14 @@ Nothing changed: no open ideas, no failed branches of mine, and up-day-share, se
 
 ## 2026-12-20: skipped this run
 Nothing changed: no open ideas, no failed branches of mine, and up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3), so anything I found couldn't be pushed anyway. Proposals already has 3 new. Nothing started.
+
+## 2026-12-20: weight recent weeks more in training (not shipped)
+Idea from the list (approved pitch recent-weight-training). Gave each training week a sample weight of 0.5 ** (age in years / half life), age counted from the newest training week, applied to both lgbm_blend models. Same params, refit every 26 weeks, 5 bps per side, selection 2018-2023, fresh data pull. Scratch code, reverted, nothing committed.
+
+| config | sel IC | sel Sharpe | ann return | max DD |
+|---|---|---|---|---|
+| baseline, equal weight | 0.0253 | 0.65 | 16.0% | -40.9% |
+| A: half life 4 years | 0.0206 | 0.53 | 12.5% | -47.6% |
+| B: half life 2 years | 0.0139 | 0.50 | 11.5% | -49.4% |
+
+2 of 4 configs used. Both lost clearly and got worse the shorter the half life, same story as the rolling window: old weeks help. Holdout not looked at. Verdict: ruled out, no branch. up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3). Added one pitch (drop-market-features).
