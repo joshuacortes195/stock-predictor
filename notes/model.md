@@ -584,3 +584,6 @@ Idea from the list (approved pitch monotone-constraints). Set LightGBM monotone_
 | B: A plus vol_63 decreasing | 0.0225 | 0.57 | 12.8% | -42.6% |
 
 2 of 4 configs used. Both lost on Sharpe, IC and drawdown, so the trees were getting something out of the non-monotone shapes in momentum. Holdout not looked at. Verdict: ruled out, no branch. up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3). Added one pitch (column-sampling).
+
+## 2026-12-21: skipped this run
+Nothing changed: no open ideas, no failed branches of mine, and up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3), so anything I found couldn't be pushed anyway. Proposals already has 3 new. Nothing started.
