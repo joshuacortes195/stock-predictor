@@ -267,5 +267,13 @@
     "size": "small",
     "status": "approved",
     "queued": true
+  },
+  {
+    "id": "min-leaf-size",
+    "title": "Try a smaller and larger minimum leaf size",
+    "pitch": "Retrain the blend with min_child_samples 500 and 2000 instead of 1000 (same trees, refits and costs) and compare on 2018 to 2023 only.",
+    "why": "The leaf minimum sets how much noise a single split can fit and was never tuned.",
+    "size": "small",
+    "status": "new"
   }
 ]

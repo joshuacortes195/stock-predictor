@@ -620,3 +620,16 @@ no open ideas, 3 improve branches still waiting for Josh, 3 pitches waiting. not
 
 ## 2026-12-23: skipped this run (fourth today)
 Nothing changed: no open ideas, no failed branches of mine, and up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3). Proposals already has 3 new. Nothing started.
+
+## 2026-12-23: drop the market-level features (not shipped)
+Idea from the list (approved pitch drop-market-features). Retrained the lgbm_blend without some of the market features (mkt_r_21, mkt_vol_21, vix_close, vix_chg_21), everything else the same: 300 trees, refit every 26 weeks, 5 bps per side, selection 2018-2023, fresh data pull. Scratch script, nothing committed. Gotcha: yfinance rate limited the index/VIX download on some pulls and the market columns came out all NaN, which makes the "with market features" model identical to the dropped one. I checked they are non-null before the holdout run, and the selection run had real market data (baseline IC 0.0253 is in line with earlier runs).
+
+| config | sel IC | sel Sharpe | ann return | max DD | turnover |
+|---|---|---|---|---|---|
+| baseline | 0.0253 | 0.55 | 12.7% | -40.8% | 0.65 |
+| A: drop vix_close and vix_chg_21 | 0.0145 | 0.62 | 13.7% | -40.8% | 0.60 |
+| B: drop all 4 market features | 0.0207 | 0.75 | 14.9% | -38.1% | 0.49 |
+
+2 of 4 configs used. B beat the baseline on Sharpe, return, drawdown and turnover but IC went down, so I looked at the holdout once for B and the baseline: baseline +31.6%/yr, Sharpe 1.38, IC 0.0353, max DD -23.5%; B +13.7%/yr, Sharpe 0.68, IC 0.0126, max DD -19.7%. Much worse on the holdout, nothing adjusted after seeing it.
+
+Verdict: ruled out, the selection win was a lower-IC, lower-turnover change that doesn't hold up, so the market features are earning their keep out of sample. No branch. up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3) anyway. Added one pitch (min-leaf-size). tree-count and column-sampling are still open.
