@@ -104,6 +104,12 @@ export default function TrackRecord({ model }: { model: RankModel }) {
         isn't exactly one return minus the other.
         {model.trained_through && ` Today's model is the same recipe, trained on weeks through ${niceDate(model.trained_through)}.`}
       </p>
+      {/* goes away by itself once a model trained on the repaired prices takes over */}
+      {model.before_price_repair && (
+        <p className="text-sm leading-relaxed mt-3">
+          Today's model was trained before I repaired mistakes in the price history. The test used the repaired prices.
+        </p>
+      )}
       <p className="text-xs text-ink-mute leading-relaxed mt-2">Past results don't promise future ones. Not investment advice.</p>
     </section>
   )

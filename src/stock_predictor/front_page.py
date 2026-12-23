@@ -12,11 +12,14 @@ from pathlib import Path
 import pandas as pd
 
 from .data import fetch_market_context, fetch_recent_panel, get_sp500_constituents
+from .plain_reasons import plain_reason
 from .ranking import RankerModel, daily_features, latest_cross_section, rank_universe
 
 # the seed tests, written by scripts/measure_ranker.py
 RESULTS_DIR = Path(__file__).resolve().parents[2] / "data" / "snapshots"
 TOP_N = 20
+# the price history was repaired after this day. a model whose training stops before it learned from the old prices
+REPAIRED_AFTER = "2026-12-04"
 
 
 # the last day whose closing prices are final. today only counts once the market has been shut for half an hour
@@ -41,7 +44,7 @@ def build_ranking(ranker: RankerModel, fetch=lambda get: get(), now: pd.Timestam
         "total": int(len(ranked)),
         "rows": [{
             "ticker": r.Ticker, "name": names.get(r.Ticker, r.Ticker), "rank": int(r.rank),
-            "percentile": round(float(r.percentile), 4), "sector": str(r.sector), "reasons": list(r.reasons),
+            "percentile": round(float(r.percentile), 4), "sector": str(r.sector), "reasons": [plain_reason(x) for x in r.reasons],
         } for r in ranked.itertuples()],
     }
 
@@ -78,4 +81,8 @@ def _period(r: dict) -> dict:
 
 # which model did the ranking, and how its recipe did in testing
 def model_info(ranker: RankerModel, folder: Path = RESULTS_DIR) -> dict:
-    return {"trained_through": ranker.train_end, "backtest": backtest_summary(ranker, folder)}
+    return {
+        "trained_through": ranker.train_end,
+        "before_price_repair": (ranker.train_end or "") < REPAIRED_AFTER,
+        "backtest": backtest_summary(ranker, folder),
+    }

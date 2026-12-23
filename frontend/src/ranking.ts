@@ -23,6 +23,8 @@ export interface Backtest {
 // the model doing the ranking. backtest is null when its recipe was never tested
 export interface RankModel {
   trained_through: string | null
+  // true while the model being served still learned from the prices before i repaired them
+  before_price_repair: boolean
   backtest: Backtest | null
 }
 
@@ -85,6 +87,14 @@ export function useTopList() {
   }, [])
 
   return { list, status }
+}
+
+// the reason most of the list has in common, if there is one, so it can be said once
+export function sharedReason(top: Pick[]) {
+  const counts = new Map<string, number>()
+  for (const r of top.flatMap((s) => s.reasons)) counts.set(r, (counts.get(r) ?? 0) + 1)
+  const [reason, count] = [...counts].sort((a, b) => b[1] - a[1])[0] ?? ['', 0]
+  return count > top.length / 2 ? { reason, count } : null
 }
 
 // "Dec 23, 2026" from "2026-12-23"

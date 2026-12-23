@@ -4,6 +4,7 @@
   "total": 502,
   "model": {
     "trained_through": "2026-11-20",
+    "before_price_repair": true,
     "backtest": {
       "tested_on": "2026-12-04",
       "runs": 10,
@@ -74,9 +75,9 @@
       "percentile": 1.0,
       "sector": "Utilities",
       "reasons": [
-        "last week's return (low vs peers)",
-        "3-month volatility (low vs peers)",
-        "market beta (low vs peers)"
+        "did worse than most stocks this past week",
+        "steadier price than most over 3 months",
+        "moves less with the market than most"
       ]
     },
     {
@@ -86,9 +87,9 @@
       "percentile": 0.998,
       "sector": "Consumer Discretionary",
       "reasons": [
-        "last week's return (low vs peers)",
-        "3-month return vs its sector (high vs peers)",
-        "1-month return (low vs peers)"
+        "did worse than most stocks this past week",
+        "did better against its sector than most over 3 months",
+        "did worse than most stocks over the last month"
       ]
     },
     {
@@ -98,9 +99,9 @@
       "percentile": 0.996,
       "sector": "Information Technology",
       "reasons": [
-        "last week's return (low vs peers)",
-        "Information Technology sector",
-        "3-month return vs its sector (high vs peers)"
+        "did worse than most stocks this past week",
+        "it's in the Information Technology sector",
+        "did better against its sector than most over 3 months"
       ]
     },
     {
@@ -110,9 +111,9 @@
       "percentile": 0.994,
       "sector": "Information Technology",
       "reasons": [
-        "Information Technology sector",
-        "last week's return (low vs peers)",
-        "3-month return (low vs peers)"
+        "it's in the Information Technology sector",
+        "did worse than most stocks this past week",
+        "did worse than most stocks over 3 months"
       ]
     },
     {
@@ -122,9 +123,9 @@
       "percentile": 0.992,
       "sector": "Financials",
       "reasons": [
-        "last week's return (low vs peers)",
-        "market beta (low vs peers)",
-        "1-month return (low vs peers)"
+        "did worse than most stocks this past week",
+        "moves less with the market than most",
+        "did worse than most stocks over the last month"
       ]
     },
     {
@@ -134,9 +135,9 @@
       "percentile": 0.99,
       "sector": "Financials",
       "reasons": [
-        "last week's return (low vs peers)",
-        "3-month return vs its sector (high vs peers)",
-        "market beta (low vs peers)"
+        "did worse than most stocks this past week",
+        "did better against its sector than most over 3 months",
+        "moves less with the market than most"
       ]
     },
     {
@@ -146,9 +147,9 @@
       "percentile": 0.988,
       "sector": "Utilities",
       "reasons": [
-        "last week's return (low vs peers)",
-        "1-month return (low vs peers)",
-        "stock-specific volatility (low vs peers)"
+        "did worse than most stocks this past week",
+        "did worse than most stocks over the last month",
+        "fewer swings of its own than most"
       ]
     },
     {
@@ -158,9 +159,9 @@
       "percentile": 0.9861,
       "sector": "Consumer Staples",
       "reasons": [
-        "last week's return (low vs peers)",
-        "3-month volatility (low vs peers)",
-        "market beta (low vs peers)"
+        "did worse than most stocks this past week",
+        "steadier price than most over 3 months",
+        "moves less with the market than most"
       ]
     },
     {
@@ -170,9 +171,9 @@
       "percentile": 0.9841,
       "sector": "Consumer Staples",
       "reasons": [
-        "last week's return (low vs peers)",
-        "market beta (low vs peers)",
-        "1-month return (low vs peers)"
+        "did worse than most stocks this past week",
+        "moves less with the market than most",
+        "did worse than most stocks over the last month"
       ]
     },
     {
@@ -182,9 +183,9 @@
       "percentile": 0.9821,
       "sector": "Consumer Discretionary",
       "reasons": [
-        "last week's return (low vs peers)",
-        "1-month return (low vs peers)",
-        "stock-specific volatility (low vs peers)"
+        "did worse than most stocks this past week",
+        "did worse than most stocks over the last month",
+        "fewer swings of its own than most"
       ]
     },
     {
@@ -194,9 +195,9 @@
       "percentile": 0.9801,
       "sector": "Utilities",
       "reasons": [
-        "3-month volatility (low vs peers)",
-        "last week's return (low vs peers)",
-        "market beta (low vs peers)"
+        "steadier price than most over 3 months",
+        "did worse than most stocks this past week",
+        "moves less with the market than most"
       ]
     },
     {
@@ -206,9 +207,9 @@
       "percentile": 0.9781,
       "sector": "Materials",
       "reasons": [
-        "last week's return (low vs peers)",
-        "1-month return (low vs peers)",
-        "stock-specific volatility (low vs peers)"
+        "did worse than most stocks this past week",
+        "did worse than most stocks over the last month",
+        "fewer swings of its own than most"
       ]
     },
     {
@@ -218,9 +219,9 @@
       "percentile": 0.9761,
       "sector": "Materials",
       "reasons": [
-        "last week's return (low vs peers)",
-        "3-month return (low vs peers)",
-        "1-month return (low vs peers)"
+        "did worse than most stocks this past week",
+        "did worse than most stocks over 3 months",
+        "did worse than most stocks over the last month"
       ]
     },
     {
@@ -230,9 +231,9 @@
       "percentile": 0.9741,
       "sector": "Information Technology",
       "reasons": [
-        "Information Technology sector",
-        "last week's return (low vs peers)",
-        "price vs 50-day average (low vs peers)"
+        "it's in the Information Technology sector",
+        "did worse than most stocks this past week",
+        "lower against its 50 day average than most"
       ]
     },
     {
@@ -242,9 +243,9 @@
       "percentile": 0.9721,
       "sector": "Information Technology",
       "reasons": [
-        "Information Technology sector",
-        "3-month return vs its sector (high vs peers)",
-        "last week's return (low vs peers)"
+        "it's in the Information Technology sector",
+        "did better against its sector than most over 3 months",
+        "did worse than most stocks this past week"
       ]
     },
     {
@@ -254,9 +255,9 @@
       "percentile": 0.9701,
       "sector": "Utilities",
       "reasons": [
-        "3-month volatility (low vs peers)",
-        "last week's return (low vs peers)",
-        "market beta (low vs peers)"
+        "steadier price than most over 3 months",
+        "did worse than most stocks this past week",
+        "moves less with the market than most"
       ]
     },
     {
@@ -266,9 +267,9 @@
       "percentile": 0.9681,
       "sector": "Health Care",
       "reasons": [
-        "last week's return (low vs peers)",
-        "1-month return (low vs peers)",
-        "market beta (low vs peers)"
+        "did worse than most stocks this past week",
+        "did worse than most stocks over the last month",
+        "moves less with the market than most"
       ]
     },
     {
@@ -278,9 +279,9 @@
       "percentile": 0.9661,
       "sector": "Real Estate",
       "reasons": [
-        "last week's return (low vs peers)",
-        "3-month volatility (low vs peers)",
-        "stock-specific volatility (low vs peers)"
+        "did worse than most stocks this past week",
+        "steadier price than most over 3 months",
+        "fewer swings of its own than most"
       ]
     },
     {
@@ -290,9 +291,9 @@
       "percentile": 0.9641,
       "sector": "Utilities",
       "reasons": [
-        "3-month volatility (low vs peers)",
-        "last week's return (low vs peers)",
-        "1-month return (low vs peers)"
+        "steadier price than most over 3 months",
+        "did worse than most stocks this past week",
+        "did worse than most stocks over the last month"
       ]
     },
     {
@@ -302,9 +303,9 @@
       "percentile": 0.9622,
       "sector": "Information Technology",
       "reasons": [
-        "Information Technology sector",
-        "last week's return (low vs peers)",
-        "3-month return vs its sector (high vs peers)"
+        "it's in the Information Technology sector",
+        "did worse than most stocks this past week",
+        "did better against its sector than most over 3 months"
       ]
     }
   ]

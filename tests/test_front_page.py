@@ -15,7 +15,8 @@ sys.path[:0] = [str(ROOT), str(ROOT / "src"), str(ROOT / "scripts")]
 import save_front_page
 from api import app as api_app
 from stock_predictor import front_page
-from stock_predictor.ranking import FEATURES, RankerModel
+from stock_predictor.plain_reasons import plain_reason
+from stock_predictor.ranking import FEATURE_LABELS, FEATURES, STOCK_FEATURES, RankerModel
 
 RESULTS = json.loads((ROOT / "data" / "snapshots" / "2026-12-04.results.json").read_text())
 
@@ -38,6 +39,23 @@ def test_summary_matches_the_results_file():
 def test_another_recipe_gets_no_backtest(model):
     assert front_page.backtest_summary(model) is None
     assert front_page.model_info(model)["backtest"] is None
+
+
+# the note about old prices goes away once the model learned from the repaired ones
+def test_the_price_repair_note_follows_the_model():
+    assert front_page.model_info(RankerModel(train_end="2026-11-20"))["before_price_repair"]
+    assert not front_page.model_info(RankerModel(train_end="2026-12-18"))["before_price_repair"]
+
+
+# every per stock feature has plain words for both directions, so no short form ever reaches the page
+def test_reasons_are_in_plain_words():
+    for f in STOCK_FEATURES:
+        low, high = (plain_reason(f"{FEATURE_LABELS[f]} ({x} vs peers)") for x in ("low", "high"))
+        assert "vs peers" not in low + high and low != high
+    assert plain_reason("last week's return (low vs peers)") == "did worse than most stocks this past week"
+    assert plain_reason("Energy sector") == "it's in the Energy sector"
+    page = json.loads((ROOT / "models" / "front_page.json").read_text())
+    assert not any("vs peers" in r for s in page["top"] for r in s["reasons"])
 
 
 # a newer refit of the same recipe keeps the test, with its own training date
