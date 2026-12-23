@@ -180,6 +180,9 @@ def fetch_recent_ohlcv(ticker: str, period: str = "9mo", attempts: int = 3, base
             if _is_transient(exc):
                 raise
             hist = None
+        # yahoo sometimes ends with a day that has no prices yet, and one blank close breaks the whole answer
+        if hist is not None and not hist.empty:
+            hist = hist.dropna(subset=["Open", "High", "Low", "Close"])
         if hist is not None and not hist.empty:
             break
         if attempt < attempts - 1:
