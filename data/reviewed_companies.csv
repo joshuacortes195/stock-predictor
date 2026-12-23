@@ -1,0 +1,37 @@
+symbol,yahoo_name,same,note,source
+AGN,,yes,"company id changed: three companies in a row (Allergan, Actavis, Allergan plc), none with prices on Yahoo now",https://data.sec.gov/submissions/CIK0001578845.json
+APA,,yes,"company id changed: new holding company, same stock",https://data.sec.gov/submissions/CIK0001841666.json
+ATI,ATI Inc.,yes,"Allegheny Technologies, renamed",https://data.sec.gov/submissions/CIK0001018963.json
+AVGO,,yes,"company id changed: moved from Singapore to the US, same stock",https://data.sec.gov/submissions/CIK0001730168.json
+BG,,yes,"company id changed: moved to Switzerland, same stock",https://data.sec.gov/submissions/CIK0001996862.json
+BLK,,yes,"company id changed: new holding company, same stock",https://data.sec.gov/submissions/CIK0002012383.json
+CB,,yes,"company id changed: ACE bought Chubb in January 2016 and took its name. the prices before that are ACE, which was in the index too (the dividends match ACE and not the old Chubb)",https://data.sec.gov/submissions/CIK0000896159.json
+CI,,yes,"company id changed: new holding company, same stock",https://data.sec.gov/submissions/CIK0001739940.json
+CNX,CNX Resources Corporation,yes,"CONSOL Energy, renamed after it spun off its coal business",https://data.sec.gov/submissions/CIK0001070412.json
+DD,,yes,"company id changed: prices before 2019 are Dow Chemical then DowDuPont (the dividends match Dow and not the old DuPont), Dow was in the index too",https://data.sec.gov/submissions/CIK0001666700.json
+DIS,,yes,"company id changed: new holding company, same stock",https://data.sec.gov/submissions/CIK0001744489.json
+DOW,,yes,"company id changed: the 2019 spin off, the old Dow Chemical is under DD",https://data.sec.gov/submissions/CIK0001751788.json
+FCPT,"Four Corners Property Trust, Inc.",yes,"spun off from Darden, in the index for a week in November 2015",https://data.sec.gov/submissions/CIK0001650132.json
+FOX,,yes,"company id changed: the 2019 spin off, no prices from before it",https://data.sec.gov/submissions/CIK0001754301.json
+FOXA,,yes,"company id changed: the 2019 spin off, no prices from before it",https://data.sec.gov/submissions/CIK0001754301.json
+FTI,,yes,"company id changed: FMC Technologies merged into TechnipFMC, same line of prices",https://data.sec.gov/submissions/CIK0001681459.json
+GGP,,yes,"company id changed: same company, new id. no prices on Yahoo now",https://data.sec.gov/submissions/CIK0001496048.json
+GOOG,,yes,"company id changed: new holding company, same stock",https://data.sec.gov/submissions/CIK0001652044.json
+GOOGL,,yes,"company id changed: new holding company, same stock",https://data.sec.gov/submissions/CIK0001652044.json
+HBI,,yes,company id changed: a typo in one old list (it had the id of Avery Dennison),https://data.sec.gov/submissions/CIK0001359841.json
+JCI,,yes,"company id changed: Tyco merged with Johnson Controls in September 2016 and took its name. the prices before that are Tyco, which was in the index too (the dividends match Tyco)",https://data.sec.gov/submissions/CIK0000833444.json
+JKHY,,yes,company id changed: wrong id in two old lists,https://data.sec.gov/submissions/CIK0000779152.json
+KHC,,yes,"company id changed: Kraft Foods Group before the 2015 merger, prices start with Kraft Heinz",https://data.sec.gov/submissions/CIK0001637459.json
+LLL,,yes,"company id changed: same company, new id. no prices on Yahoo now",https://data.sec.gov/submissions/CIK0001039101.json
+MDT,,yes,"company id changed: moved to Ireland, same stock",https://data.sec.gov/submissions/CIK0001613103.json
+NAVI,,yes,company id changed: the id of its old parent in the first lists,https://data.sec.gov/submissions/CIK0001593538.json
+OI,"O-I Glass, Inc.",yes,"Owens-Illinois, renamed",https://data.sec.gov/submissions/CIK0000812074.json
+Q,,yes,"company id changed: Quintiles for a few weeks in 2017 (now IQV), Qnity since 2025. no prices from before Qnity",https://data.sec.gov/submissions/CIK0002058873.json
+SNDK,,yes,"company id changed: the old SanDisk until 2016 and the 2025 spin off, prices start with the spin off",https://data.sec.gov/submissions/CIK0002023554.json
+SOLS,"Solstice Advanced Materials, Inc.",yes,"spun off from Honeywell, in the index October 30 to December 22, 2025",https://en.wikipedia.org/w/index.php?oldid=1361794875
+URI,,yes,company id changed: the id of its operating company in the first lists,https://data.sec.gov/submissions/CIK0001067701.json
+VIAV,Viavi Solutions Inc.,yes,"JDS Uniphase, renamed",https://data.sec.gov/submissions/CIK0000912093.json
+WBA,,yes,"company id changed: new holding company, no prices on Yahoo now",https://data.sec.gov/submissions/CIK0001618921.json
+WRK,,yes,"company id changed: new holding company, no prices on Yahoo now",https://data.sec.gov/submissions/CIK0001732845.json
+XOM,,yes,"company id changed: new holding company, same stock",https://data.sec.gov/submissions/CIK0002115436.json
+XRX,,yes,"company id changed: new holding company, same stock",https://data.sec.gov/submissions/CIK0001770450.json

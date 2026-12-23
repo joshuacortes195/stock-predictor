@@ -27,7 +27,10 @@ yfinance -> daily prices for today's S&P 500 plus the stocks that left it since 
 - **Features** (`src/stock_predictor/ranking.py`): returns over 1 week to 12 months, 12-1 and 6-1 momentum, volatility and downside volatility, biggest daily jump, distance from the 52 week high and low, price vs the 50 and 200 day averages, RSI, volume vs normal, dollar volume, market beta, stock-specific volatility, return vs its own sector, the sector itself, and four market mood inputs (S&P 1 month return and volatility, VIX level and change). Stock features become ranks within each week, so a calm year and a wild year look alike to the model.
 - **No looking ahead.** Tests check that changing every price after a date doesn't change any feature on that date, that the label is the exact Monday-to-Monday return, and that a model never trains on the week right before the one it predicts (its label isn't known yet on ranking night).
 - **Point-in-time membership.** A stock is only in the universe while it was actually in the S&P 500. The history of who was in when comes from [fja05680/sp500](https://github.com/fja05680/sp500) (MIT), saved as `data/sp500_history.csv`, plus Wikipedia's current list for anything added since that file's last update. So stocks that got added because they already soared can't sneak into earlier years, and stocks that later got dropped are still there for the years they were in.
-- **Former members.** 295 stocks left the index since 2013. Yahoo still has prices for 119 of them (the ones that dropped out but kept trading). Some of those are a different company reusing an old symbol (its prices start long after the old company joined), and some have too little history or no sector on Yahoo. Dropping those leaves 102 in the data. Companies that were bought out or went bankrupt are gone from Yahoo, so the fix is partial.
+- **Renames.** Membership goes by company, not by ticker. `data/ticker_changes.csv` lists 46 ticker changes with the date, the SEC company id and a source, so Meta counts from 2013 and not from the day it stopped being FB. Chains work (CBS, VIAC, PARA, PSKY, SKYD), and so does a ticker that went to someone else (IR was Ingersoll-Rand, now Trane, until Gardner Denver took it in 2020).
+- **Wrong companies.** A dead ticker often gets reused. Every former member's Yahoo name is compared with who held that ticker on dated copies of Wikipedia's list (`data/index_companies.csv`). It also has to have prices from its time in the index and trade at least $10M a day back then. Anything nobody can vouch for is left out and printed. This caught two that used to be in the data: BBT (BB&T, but the prices were Beacon Financial's) and PARA (Paramount, but the prices were Parabolic Technologies').
+- **Former members.** 264 companies left the index since 2013 and 103 of them have weeks in the backtest. Companies that were bought out or went bankrupt are mostly gone from Yahoo, so 14% of the index is still missing in January 2018 (it was 20%), 4% in January 2024 and 2% in January 2026. Yahoo deletes a company soon after a buyout: two of them (MKTX and OGN) vanished between two of my downloads 18 days apart, so `--fill-from` keeps their prices from the earlier one.
+- **Frozen data.** `scripts/freeze_snapshot.py` saves a dated copy of everything a backtest reads. The row counts and hashes are in `data/snapshots/`, the prices themselves are too big for git.
 
 ### Portfolio rules (backtest and paper bot use the same code)
 
@@ -35,38 +38,46 @@ yfinance -> daily prices for today's S&P 500 plus the stocks that left it since 
 
 ### Results
 
-Walk-forward: the model is refit every 26 weeks using only older data. The model family was picked on the **selection years (2018 to 2023)** by after-cost Sharpe ratio. The **holdout (2024 to Nov 2026)** played no part in choosing anything. These numbers include the 102 former members (see above).
+**The honest version: on repaired data the top 20 made about 30% a year after costs from January 2024 to November 2026, against 17.9% for SPY, but the lead is still small enough to be luck.** From 2018 to 2023 it made 14.3% a year against 11.2% for SPY, with more risk, so for the risk taken it was no better than SPY.
 
-| Period | Strategy | Annual return | Volatility | Sharpe | Worst drop |
+Walk-forward: the model is refit every 26 weeks using only older data. The trees pick rows and columns at random, so every number is the average of 10 runs with different random seeds, with the lowest and highest in brackets. No run got picked and nothing was tuned for this. 2024 on is **not** a clean holdout anymore, I've looked at those years many times while testing ideas.
+
+| Period | Strategy | Annual return | Sharpe | Sharpe over cash | Worst drop |
 |---|---|---|---|---|---|
-| 2018 to 2023 | **Top 20, after costs** | **+18.2%** | 29.3% | **0.71** | -42.5% |
-| 2018 to 2023 | Equal weight S&P 500 | +10.2% | 21.0% | 0.57 | -38.0% |
-| 2018 to 2023 | SPY | +11.2% | 18.8% | 0.66 | -31.8% |
-| 2024 to 2026 | **Top 20, after costs** | **+28.9%** | 20.5% | **1.34** | -20.4% |
-| 2024 to 2026 | Equal weight S&P 500 | +14.1% | 14.0% | 1.01 | -17.5% |
-| 2024 to 2026 | SPY | +17.9% | 16.2% | 1.10 | -19.7% |
+| 2018 to 2023 | **Top 20, after costs** | **+14.3%** (12.9 to 16.1) | 0.60 (0.55 to 0.65) | 0.53 (0.49 to 0.59) | -43% |
+| 2018 to 2023 | Equal weight S&P 500 | +10.1% | 0.57 | 0.48 | -38% |
+| 2018 to 2023 | SPY | +11.2% | 0.66 | 0.56 | -32% |
+| 2024 to 2026 | **Top 20, after costs** | **+29.8%** (27.1 to 34.8) | 1.35 (1.26 to 1.50) | 1.15 (1.06 to 1.29) | -22% |
+| 2024 to 2026 | Equal weight S&P 500 | +14.6% | 1.04 | 0.74 | -17% |
+| 2024 to 2026 | SPY | +17.9% | 1.10 | 0.84 | -20% |
 
-Ranking skill (information coefficient, the weekly rank correlation between the score and what actually happened): **0.027 in the selection years (t = 2.26) and 0.034 in the holdout (t = 2.69)**. Small, but positive in both periods.
+"Over cash" takes off what 13 week treasury bills paid, which is the usual way to count it. The book swaps about 65% to 68% of its stocks every week.
 
-Adding the former members made every number more honest. Before, with only today's members, the top 20 showed +21.6% (2018 to 2023) and +33.8% (2024 to 2026), and the equal weight S&P showed +12.4% and +16.0%. The drop in the equal weight benchmark is the survivorship bias that got taken out.
+Ranking skill (information coefficient, the weekly rank correlation between the score and what actually happened): 0.023 in 2018 to 2023 (average t = 1.95) and 0.032 from 2024 on (average t = 2.53).
 
-Every candidate on the holdout (selection-year Sharpe in brackets, which is what the choice was based on):
+**Could it be luck?** I reshuffled the weekly results in 4 week blocks 10,000 times. The yearly gap here is the average weekly gap times 52.
 
-| Candidate | Holdout IC | Holdout annual return | Holdout Sharpe |
+| Period | Against | Gap a year | 95% range |
 |---|---|---|---|
-| **LightGBM blend (selected, 0.71)** | 0.034 | +28.9% | 1.34 |
-| LightGBM regressor (0.57) | 0.035 | +30.7% | 1.13 |
-| Short-term reversal, one feature (0.58) | 0.012 | +8.3% | 0.45 |
-| LightGBM LambdaRank (0.56) | 0.011 | +11.5% | 0.49 |
-| Low volatility, one feature (0.70) | -0.010 | +12.3% | 1.08 |
-| Ridge regression (0.41) | 0.025 | +10.9% | 0.54 |
-| 12-1 momentum, one feature (0.35) | 0.029 | +26.0% | 0.89 |
+| 2018 to 2023 | SPY | +5.1 points | -8.9 to +21.4 |
+| 2018 to 2023 | Equal weight S&P 500 | +5.7 points | -6.6 to +19.9 |
+| 2024 to 2026 | SPY | +10.5 points | -4.1 to +25.4 |
+| 2024 to 2026 | Equal weight S&P 500 | +13.7 points | +2.5 to +25.0 |
 
-The blend was added after the first run showed the plain regressor's returns came with much bigger drops (-47.6% in 2020). Training a second model on volatility-adjusted return and averaging the two rankings raised the selection-year Sharpe and cut the worst drop. That choice was made on the selection years only.
+Three of the four ranges include zero. The one that doesn't comes from the years I've already looked at many times. 9 of the 10 runs also lost to SPY in 2024. The lead comes from 2025 and 2026.
 
-**Training on every trading day didn't work.** To let the model learn something new every single night, I tried one training row per stock per trading day (each labeled with the next 5 trading days) instead of one per week. Same model, same weekly backtest: the holdout fell from +28.9% to +11.6% a year (IC 0.034 to 0.008), and 5x stronger regularization only got +10.3%. So the model learns from whole weeks, the same unit it trades. The option is still there (`train_ranker.py --every-day`) and is tested.
+**What the repairs changed.** The old number here was one run (+28.9%, and +18.2% for 2018 to 2023). The same old data gives anywhere from +24.6% to +35.6% just by changing the seed. The repairs added 12,795 stock-weeks for 39 companies and took out 665 that belonged to the wrong company. That moved the results by less than the seeds do, so I can't say it made them better or worse:
 
-Full numbers: `models/ranker_metrics.json`. Weekly holdout growth of $1 for the model, SPY and the equal weight S&P: `models/ranker_holdout_curve.csv`.
+| Data | 2018 to 2023 | 2024 to 2026 |
+|---|---|---|
+| Before, 9 seeds | +16.8% (13.8 to 18.2) | +29.5% (24.6 to 35.6) |
+| Repaired, 10 seeds | +14.3% (12.9 to 16.1) | +29.8% (27.1 to 34.8) |
+
+The same seed can still end a point apart when the training uses a different number of threads. It happened to one of the ten.
+
+The blend was picked over a plain regressor, LambdaRank, ridge and three one-feature rankers by its Sharpe on 2018 to 2023, on the data from before the repairs. I haven't redone that choice. Those older single-run numbers are in `models/ranker_metrics.json`, along with the curve in `models/ranker_holdout_curve.csv`. The numbers above are in `data/snapshots/2026-12-04.results.json`.
+
+**Training on every trading day didn't work.** To let the model learn something new every single night, I tried one training row per stock per trading day (each labeled with the next 5 trading days) instead of one per week. Same model, same weekly backtest: the 2024 to 2026 return fell from +28.9% to +11.6% a year (IC 0.034 to 0.008), and 5x stronger regularization only got +10.3%. Those were single runs on the data from before the repairs, but the drop is much bigger than what a seed does. So the model learns from whole weeks, the same unit it trades. The option is still there (`train_ranker.py --every-day`) and is tested.
 
 ### Weekly retraining with a fair promotion check
 
@@ -79,9 +90,11 @@ Full numbers: `models/ranker_metrics.json`. Weekly holdout growth of $1 for the 
 
 ### Limits
 
-- **Survivorship bias, partly fixed.** Former members that kept trading are in the data for the years they were in the index. Ones that were bought out or went bankrupt aren't, because Yahoo dropped their prices. That still flatters every strategy in the tables a little, including the equal weight benchmark, which is why the model is compared against that benchmark and not just SPY.
-- **More risk than SPY.** The top 20 is more volatile than the index (21% to 29% a year vs 16% to 19%) and fell further in 2020 (-42% vs -32%).
-- **The holdout is one market.** 2024 to 2026 was a strong period for stocks. Three years can't show how it does in a long bear market.
+- **Survivorship bias, partly fixed.** Companies that were bought out or went bankrupt are still missing, mostly in the early years, because Yahoo dropped their prices. That can still flatter every strategy in the tables, including the equal weight benchmark, which is why the model is compared against that benchmark and not just SPY.
+- **A stock that stops trading while held** is now sold at its last price in the backtest instead of counting as 0%. It never happened in this data, because Yahoo deletes those companies completely, so the real losses are missing and not counted as flat.
+- **Not the exact bot.** The paper bot skips stocks that report earnings that week and the backtest doesn't. Costs are a flat 5 basis points, and going back to equal shares each week is counted as free.
+- **More risk than SPY.** The top 20 is more volatile than the index (21% to 29% a year vs 16% to 19%) and its worst drop from 2018 to 2023 was about 43%, against 32% for SPY.
+- **2024 to 2026 is one market, and it's used up.** It was a strong period for stocks, and many ideas have been checked on it. Only the live paper trading weeks are truly new.
 - **Paper trading first.** The plan is 3 months of live paper trading on Alpaca, judged against SPY over the same days, before trusting it with real money.
 - **Not financial advice.** This is a personal project.
 
@@ -91,6 +104,8 @@ Full numbers: `models/ranker_metrics.json`. Weekly holdout growth of $1 for the 
 pip install -r requirements.txt     # on macOS LightGBM also needs: brew install libomp
 python scripts/download_data.py     # about a minute, prices up to today
 python scripts/train_ranker.py      # about 6 minutes on 8 cores, writes models/ranker*.joblib and metrics
+python scripts/freeze_snapshot.py --name 2026-12-04   # saves a dated copy so reruns use the same data
+python scripts/measure_ranker.py --data data/snapshots/2026-12-04 --seeds 0,1,2,3,4 --out results   # several seeds, touches no models
 pytest tests/ -q
 ```
 

@@ -17,6 +17,9 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def main() -> None:
     panel = load_panel(str(ROOT / "data" / "raw" / "sp500_panel.csv"))
+    # the up/down models still only learn from stocks with about 2 years of prices, like when they were first trained
+    days = panel.groupby("Ticker")["date"].transform("size")
+    panel = panel[days >= 500].drop(columns="raw_close", errors="ignore")
     market = fetch_market_context(
         start=str(panel["date"].min().date()), end=str(panel["date"].max().date())
     )

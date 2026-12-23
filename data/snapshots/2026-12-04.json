@@ -1,0 +1,33 @@
+{
+  "name": "2026-12-04",
+  "first_day": "2013-01-02",
+  "last_day": "2026-12-04",
+  "tickers": 607,
+  "files": {
+    "sp500_panel.csv": {
+      "sha256": "7d9accc21665592ef15a92a556eaecd83581c7c2be7fada49c67a025be71b39b",
+      "rows": 2025458,
+      "bytes": 232873758
+    },
+    "constituents.json": {
+      "sha256": "0de6b25f78c1ad0be0d336cb61bc6f01def57b70d9611937aa61d2e7cd330ce8",
+      "rows": 609,
+      "bytes": 117888
+    },
+    "market.csv": {
+      "sha256": "feaae01e30a1d29d5d92da1af970a6dabfc03c726abe6cde1336bb4408ba1fa5",
+      "rows": 3503,
+      "bytes": 160115
+    },
+    "spy.csv": {
+      "sha256": "4320d6b2c98c957565ab3c49f967b0f79b0d19bf58722d2b0bd46825cd939c23",
+      "rows": 3503,
+      "bytes": 102695
+    },
+    "cash.csv": {
+      "sha256": "12cec482640673d12aa4910414c577ab42e1791f7bd65a5d0cb9c011d04c1edb",
+      "rows": 3502,
+      "bytes": 102850
+    }
+  }
+}

@@ -62,8 +62,9 @@ def market_features(market: pd.DataFrame) -> pd.DataFrame:
     return m[["date", "mkt_ret", "mkt_r_21", "mkt_vol_21", "vix_close", "vix_chg_21"]]
 
 
-# every daily feature for every ticker, only using prices up to that day's close
-def daily_features(panel: pd.DataFrame, market: pd.DataFrame) -> pd.DataFrame:
+# every daily feature for every ticker, only using prices up to that day's close.
+# real_dollars=False goes back to dollar volume on dividend adjusted prices, which leaked later dividends a little
+def daily_features(panel: pd.DataFrame, market: pd.DataFrame, real_dollars: bool = True) -> pd.DataFrame:
     df = panel.sort_values(["Ticker", "date"]).reset_index(drop=True).copy()
     df["date"] = pd.to_datetime(df["date"]).astype("datetime64[ns]")
     mk = market_features(market).assign(date=lambda x: pd.to_datetime(x["date"]).astype("datetime64[ns]"))
@@ -101,7 +102,8 @@ def daily_features(panel: pd.DataFrame, market: pd.DataFrame) -> pd.DataFrame:
 
     # volume lately vs normal, and size as average dollars traded a day
     df["vol_ratio_5_63"] = _roll(v, t, 5, "mean") / _roll(v, t, 63, "mean")
-    df["dollar_vol_63"] = np.log1p(_roll(c * v, t, 63, "mean"))
+    paid = df["raw_close"] if real_dollars and "raw_close" in df else c
+    df["dollar_vol_63"] = np.log1p(_roll(paid * v, t, 63, "mean"))
 
     # beta to the market over a year, and how much the stock moves on its own
     m = df["mkt_ret"]
@@ -113,6 +115,28 @@ def daily_features(panel: pd.DataFrame, market: pd.DataFrame) -> pd.DataFrame:
     # tomorrow's open, which is when an order placed tonight fills. used for the label only, never as a feature
     df["entry_open"] = g["open"].shift(-1)
     return df
+
+
+# what a stock that was bought really made when its price for the normal sell day is missing: sold at the first open
+# within 10 trading days after that day, or at the last close it ever had when trading stopped for good.
+# only the backtest uses this, training still skips those rows
+def _held_return(w: pd.DataFrame, daily: pd.DataFrame, days: pd.DatetimeIndex) -> pd.Series:
+    out = w["fwd_ret"].copy()
+    # the newest week has no sell day yet, so there's nothing to fill
+    gaps = w[out.isna() & w["entry_open"].notna() & w["label_end"].notna()]
+    prices = {t: g.set_index("date") for t, g in daily[daily["Ticker"].isin(gaps["Ticker"])].groupby("Ticker")}
+    pos = {d: i for i, d in enumerate(days)}
+    for i, row in gaps.iterrows():
+        p = prices[row["Ticker"]]
+        # the buy has to happen on the very next trading day, otherwise it never happened
+        after = p.index[p.index > row["date"]]
+        if not len(after) or after[0] != days[pos[row["date"]] + 1]:
+            continue
+        sell = pos[row["label_end"]]
+        back = after[(after >= row["label_end"]) & (after <= days[min(sell + 10, len(days) - 1)])]
+        price = p["open"][back[0]] if len(back) else p["close"][after[after < row["label_end"]][-1]]
+        out[i] = price / row["entry_open"] - 1
+    return out
 
 
 # the day each week's ranking is made: the last trading day of each calendar week
@@ -189,6 +213,7 @@ def weekly_frame(daily: pd.DataFrame, constituents: list[dict], every_day: bool 
     w["label_end"] = w["next_rebal"].map(pd.Series(days[1:], index=days[:-1]))
 
     w = _in_index(w, spans)
+    w["held_ret"] = _held_return(w, daily, days)
     # needs about 3 months of history before a stock can be ranked
     w = w[w["r_63"].notna()].copy()
     w["sector"] = w["Ticker"].map(sectors).fillna("Unknown")
@@ -229,6 +254,7 @@ class RankerModel:
     train_end: str | None = None
     n_train_rows: int = 0
     model: object = None
+    seed: int = 42
 
     # builds the untrained model for this kind
     def _new(self):
@@ -240,7 +266,7 @@ class RankerModel:
         params = dict(
             n_estimators=300, learning_rate=0.03, num_leaves=15, min_child_samples=1000,
             subsample=0.7, subsample_freq=1, colsample_bytree=0.7, reg_lambda=10.0,
-            random_state=42, verbose=-1, n_jobs=-1,
+            random_state=self.seed, verbose=-1, n_jobs=-1,
         )
         if self.kind == "lgbm_lambdarank":
             return lgb.LGBMRanker(objective="lambdarank", lambdarank_truncation_level=50, **params)
@@ -353,7 +379,8 @@ def train_rows_before(w: pd.DataFrame, dates: list, i: int) -> pd.DataFrame:
 
 # out of sample scores for every week from test_start on, refitting every refit_weeks with only older data
 def walk_forward_scores(w: pd.DataFrame, kind: str, test_start: str, refit_weeks: int = 26,
-                        train_weeks: int | None = None, train_on: pd.DataFrame | None = None) -> pd.Series:
+                        train_weeks: int | None = None, train_on: pd.DataFrame | None = None,
+                        seed: int = 42) -> pd.Series:
     # trains on train_on (like the daily table) when given, and always scores the weekly rows
     t = w if train_on is None else train_on
     all_dates = sorted(w["date"].unique())
@@ -364,7 +391,7 @@ def walk_forward_scores(w: pd.DataFrame, kind: str, test_start: str, refit_weeks
         train = train_rows_known_by(t, all_dates[block[0]])
         if train_weeks:
             train = train[train["date"] > all_dates[max(0, block[0] - train_weeks)]]
-        model = RankerModel(kind=kind).fit(train)
+        model = RankerModel(kind=kind, seed=seed).fit(train)
         mask = w["date"].isin([all_dates[i] for i in block])
         out[mask] = model.score(w[mask])
     return out
@@ -400,9 +427,16 @@ def select_portfolio(ranked: pd.DataFrame, held: set[str] | None = None, n: int 
     return chosen
 
 
+# what cash earned each week, from the 13 week treasury yield on ranking night
+def weekly_cash(yields: pd.DataFrame, rebal: pd.DatetimeIndex) -> pd.Series:
+    y = yields.set_index("date")["yield_pct"].sort_index().reindex(rebal, method="ffill")
+    return (y / 100).clip(lower=0) / 52
+
+
 # weekly results of following the rules, after trading costs, next to the benchmarks
 def backtest(w: pd.DataFrame, score_col: str, n: int = 20, sector_cap: int = 8, keep_rank: int = 40,
-             cost_bps: float = 5.0, spy: pd.Series | None = None) -> pd.DataFrame:
+             cost_bps: float = 5.0, spy: pd.Series | None = None, cash: pd.Series | None = None,
+             missing_as_flat: bool = False) -> pd.DataFrame:
     rows, held = [], set()
     for d, week in w[w[score_col].notna()].groupby("date", sort=True):
         # the newest weeks have no results yet, so they can't count as a flat week
@@ -410,8 +444,9 @@ def backtest(w: pd.DataFrame, score_col: str, n: int = 20, sector_cap: int = 8, 
             continue
         week = week.rename(columns={score_col: "score"})
         picks = select_portfolio(week[["Ticker", "score", "sector"]], held, n, sector_cap, keep_rank)
-        rets = week.set_index("Ticker")["fwd_ret"]
-        # a pick with no next week price (rare data gap) counts as flat
+        # a pick with no price on its sell day gets what it was last worth. missing_as_flat is the old way, 0%
+        rets = week.set_index("Ticker")["fwd_ret" if missing_as_flat or "held_ret" not in week else "held_ret"]
+        # still blank means it couldn't be bought at all that week, so that share sat in cash
         port = float(np.nanmean([rets.get(p, np.nan) if pd.notna(rets.get(p, np.nan)) else 0.0 for p in picks]))
         # turnover: share of the portfolio swapped, each swap is a sell and a buy
         changed = len(set(picks) - held) if held else len(picks)
@@ -422,6 +457,8 @@ def backtest(w: pd.DataFrame, score_col: str, n: int = 20, sector_cap: int = 8, 
             "date": d, "portfolio": port - cost, "gross": port, "turnover": turnover,
             "equal_weight": float(week["fwd_ret"].mean()),
             "spy": float(spy.get(d, np.nan)) if spy is not None else np.nan,
+            "cash": float(cash.get(d, np.nan)) if cash is not None else np.nan,
+            "no_sell_price": sum(pd.isna(week.set_index("Ticker")["fwd_ret"].get(p, np.nan)) for p in picks),
             "ic": week["score"].corr(week["fwd_ret"], method="spearman"),
             "top_decile": float(week.loc[week["score"] >= week["score"].quantile(0.9), "fwd_ret"].mean()),
             "bottom_decile": float(week.loc[week["score"] <= week["score"].quantile(0.1), "fwd_ret"].mean()),
@@ -429,13 +466,16 @@ def backtest(w: pd.DataFrame, score_col: str, n: int = 20, sector_cap: int = 8, 
     return pd.DataFrame(rows).dropna(subset=["portfolio"])
 
 
-# annual return, volatility, sharpe and worst drop for a weekly return series
-def perf(r: pd.Series) -> dict:
+# annual return, volatility, sharpe and worst drop for a weekly return series.
+# with cash given it also has the sharpe over what treasury bills paid, which is the real one
+def perf(r: pd.Series, cash: pd.Series | None = None) -> dict:
     r = r.dropna()
     if r.empty:
         return {}
     curve = (1 + r).cumprod()
     years = len(r) / 52
+    over = (r - cash.reindex(r.index)).dropna() if cash is not None else pd.Series(dtype=float)
+    extra = {"sharpe_over_cash": float(over.mean() / over.std() * np.sqrt(52))} if len(over) > 1 and over.std() > 0 else {}
     return {
         "total_return": float(curve.iloc[-1] - 1),
         "annual_return": float(curve.iloc[-1] ** (1 / years) - 1),
@@ -443,6 +483,7 @@ def perf(r: pd.Series) -> dict:
         "sharpe": float(r.mean() / r.std() * np.sqrt(52)) if r.std() > 0 else 0.0,
         "max_drawdown": float((curve / curve.cummax() - 1).min()),
         "weeks": int(len(r)),
+        **extra,
     }
 
 
@@ -450,6 +491,7 @@ def perf(r: pd.Series) -> dict:
 def summarize_backtest(bt: pd.DataFrame) -> dict:
     ic = bt["ic"].dropna()
     spread = bt["top_decile"] - bt["bottom_decile"]
+    cash = bt["cash"] if "cash" in bt and bt["cash"].notna().any() else None
     out = {
         "weeks": int(len(bt)),
         "date_range": [str(bt["date"].min().date()), str(bt["date"].max().date())],
@@ -458,14 +500,29 @@ def summarize_backtest(bt: pd.DataFrame) -> dict:
         "ic_positive_weeks": float((ic > 0).mean()),
         "top_minus_bottom_decile_weekly": float(spread.mean()),
         "avg_turnover": float(bt["turnover"].mean()),
-        "portfolio": perf(bt["portfolio"]),
-        "portfolio_before_costs": perf(bt["gross"]),
-        "equal_weight_universe": perf(bt["equal_weight"]),
+        "portfolio": perf(bt["portfolio"], cash),
+        "portfolio_before_costs": perf(bt["gross"], cash),
+        "equal_weight_universe": perf(bt["equal_weight"], cash),
         "beats_spy_weeks": float((bt["portfolio"] > bt["spy"]).mean()) if bt["spy"].notna().any() else None,
     }
     if bt["spy"].notna().any():
-        out["spy"] = perf(bt["spy"])
+        out["spy"] = perf(bt["spy"], cash)
     return out
+
+
+# how sure the yearly gap between two weekly return series is. reshuffles the weeks in 4 week chunks thousands of
+# times (chunks keep nearby weeks together) and gives the middle 95% of the gaps, plus how often it was 0 or less
+def bootstrap_gap(a: pd.Series, b: pd.Series, block: int = 4, draws: int = 10_000, seed: int = 0) -> dict:
+    gap = (a - b).dropna().to_numpy()
+    n = len(gap)
+    rng = np.random.default_rng(seed)
+    starts = rng.integers(0, n, size=(draws, -(-n // block)))
+    # the end wraps around to the start so every week is equally likely to be picked
+    idx = (starts[:, :, None] + np.arange(block)).reshape(draws, -1)[:, :n] % n
+    means = gap[idx].mean(axis=1) * 52
+    lo, hi = np.percentile(means, [2.5, 97.5])
+    return {"gap_per_year": float(gap.mean() * 52), "low": float(lo), "high": float(hi),
+            "share_at_or_below_zero": float((means <= 0).mean())}
 
 
 # ---------- weekly retraining with a fair promotion check ----------

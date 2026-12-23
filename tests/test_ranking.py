@@ -221,3 +221,80 @@ def test_backtest_skips_weeks_without_results(data):
     bt = backtest(w, "s", n=3, sector_cap=3)
     assert bt["date"].max() < w["date"].max()
     assert set(bt["date"]) == set(w.loc[w["fwd_ret"].notna(), "date"])
+
+
+# ---------- backtest money math ----------
+
+def test_dollar_volume_uses_the_price_people_paid(data):
+    """a later dividend lowers old adjusted prices, that must not change how big a stock looked back then"""
+    panel, market, _, _, _ = data
+    p = panel.assign(raw_close=panel["close"])
+    adjusted = p.assign(close=p["close"] * 0.5, open=p["open"] * 0.5)
+    a, b = daily_features(p, market), daily_features(adjusted, market)
+    pd.testing.assert_series_equal(a["dollar_vol_63"], b["dollar_vol_63"])
+    # the old way still works and does change
+    old = daily_features(adjusted, market, real_dollars=False)
+    assert not np.allclose(old["dollar_vol_63"].dropna(), a["dollar_vol_63"].dropna())
+
+
+def test_a_stock_that_stops_trading_is_sold_at_its_last_price():
+    """a held stock that crashes and never trades again has to show the loss, not 0%"""
+    from stock_predictor.ranking import backtest
+
+    panel, market, cons = _panel(n_days=300, n_tickers=6)
+    rebal = rebalance_dates(panel["date"])
+    week = rebal[-10]
+    days = pd.DatetimeIndex(sorted(panel["date"].unique()))
+    buy, last = days[days.get_loc(week) + 1], days[days.get_loc(week) + 3]
+    gone = (panel["Ticker"] == "T00") & (panel["date"] > last)
+    panel.loc[(panel["Ticker"] == "T00") & (panel["date"] == buy), "open"] = 100.0
+    panel.loc[(panel["Ticker"] == "T00") & (panel["date"] == last), "close"] = 40.0
+    w = weekly_frame(daily_features(panel[~gone], market), cons)
+    row = w[(w["Ticker"] == "T00") & (w["date"] == week)].iloc[0]
+    assert np.isnan(row["fwd_ret"]) and np.isnan(row["target"])
+    assert row["held_ret"] == pytest.approx(-0.6)
+    # and the backtest uses it, unless it's told to go back to the old way
+    only = w[(w["date"] == week)].assign(s=lambda x: (x["Ticker"] == "T00") * 1.0)
+    assert backtest(only, "s", n=1, cost_bps=0)["gross"].iloc[0] == pytest.approx(-0.6)
+    assert backtest(only, "s", n=1, cost_bps=0, missing_as_flat=True)["gross"].iloc[0] == 0.0
+    # every other row is the normal weekly return
+    rest = w[w["fwd_ret"].notna()]
+    pd.testing.assert_series_equal(rest["held_ret"], rest["fwd_ret"], check_names=False)
+
+
+def test_the_newest_week_stays_unknown(data):
+    """no sell day yet means no made up return"""
+    _, _, _, _, w = data
+    assert w.loc[w["date"] == w["date"].max(), "held_ret"].isna().all()
+
+
+def test_sharpe_over_cash():
+    from stock_predictor.ranking import perf, weekly_cash
+
+    r = pd.Series([0.02, -0.01, 0.03, 0.0])
+    cash = pd.Series([0.001] * 4)
+    out = perf(r, cash)
+    assert out["sharpe_over_cash"] == pytest.approx((r - 0.001).mean() / r.std() * np.sqrt(52))
+    assert out["sharpe_over_cash"] < out["sharpe"]
+    assert "sharpe_over_cash" not in perf(r)
+    # uses the newest yield known on ranking night
+    y = pd.DataFrame({"date": pd.to_datetime(["2026-01-01", "2026-01-12"]), "yield_pct": [5.2, 2.6]})
+    c = weekly_cash(y, pd.DatetimeIndex(["2026-01-09", "2026-01-16"]))
+    assert c.tolist() == pytest.approx([0.001, 0.0005])
+
+
+def test_bootstrap_gap():
+    from stock_predictor.ranking import bootstrap_gap
+
+    rng = np.random.default_rng(1)
+    b = pd.Series(rng.normal(0, 0.02, 200))
+    sure = bootstrap_gap(b + 0.002, b, draws=500)
+    assert sure["gap_per_year"] == pytest.approx(0.104) and sure["low"] == pytest.approx(0.104)
+    noisy = bootstrap_gap(pd.Series(rng.normal(0, 0.02, 200)), b, draws=500)
+    assert noisy["low"] < noisy["gap_per_year"] < noisy["high"]
+
+
+def test_seed_reaches_the_trees():
+    """the live recipe stays on seed 42, and another seed really gets used"""
+    assert RankerModel()._new().get_params()["random_state"] == 42
+    assert RankerModel(seed=7)._new().get_params()["random_state"] == 7

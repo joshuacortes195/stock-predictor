@@ -1,0 +1,47 @@
+old,new,date,company,cik,source
+CCE,CCEP,2016-05-31,"Coca-Cola Enterprises, merged into Coca-Cola European Partners",1650107,https://data.sec.gov/submissions/CIK0001650107.json
+DOW,DWDP,2017-09-01,"Dow Chemical, prices carry on as DowDuPont",1666700,https://data.sec.gov/submissions/CIK0001666700.json
+PX,LIN,2018-10-31,"Praxair, now Linde plc",1707925,https://data.sec.gov/submissions/CIK0001707925.json
+KORS,CPRI,2019-01-02,"Michael Kors, now Capri Holdings",1530721,https://data.sec.gov/submissions/CIK0001530721.json
+HRS,LHX,2019-06-01,"Harris, now L3Harris",202058,https://data.sec.gov/submissions/CIK0000202058.json
+DWDP,DD,2019-06-03,"DowDuPont, now DuPont de Nemours",1666700,https://data.sec.gov/submissions/CIK0001666700.json
+TMK,GL,2019-08-08,"Torchmark, now Globe Life",320335,https://data.sec.gov/submissions/CIK0000320335.json
+BHGE,BKR,2019-10-18,"Baker Hughes, a GE company, now Baker Hughes",1701605,https://data.sec.gov/submissions/CIK0001701605.json
+SYMC,NLOK,2019-11-05,"Symantec, renamed NortonLifeLock",849399,https://data.sec.gov/submissions/CIK0000849399.json
+HCP,PEAK,2019-11-05,"HCP, renamed Healthpeak",765880,https://data.sec.gov/submissions/CIK0000765880.json
+CBS,VIAC,2019-12-05,"CBS, renamed ViacomCBS",813828,https://data.sec.gov/submissions/CIK0000813828.json
+BBT,TFC,2019-12-09,"BB&T, now Truist Financial",92230,https://data.sec.gov/submissions/CIK0000092230.json
+JEC,J,2019-12-10,Jacobs,52988,https://data.sec.gov/submissions/CIK0000052988.json
+IR,TT,2020-03-03,"Ingersoll-Rand plc, now Trane Technologies (Gardner Denver took over the IR ticker)",1466258,https://data.sec.gov/submissions/CIK0001466258.json
+UTX,RTX,2020-04-03,"United Technologies, now RTX",101829,https://data.sec.gov/submissions/CIK0000101829.json
+ARNC,HWM,2020-04-06,"Alcoa Inc. then Arconic Inc., now Howmet Aerospace",4281,https://data.sec.gov/submissions/CIK0000004281.json
+CTL,LUMN,2020-09-18,"CenturyLink, now Lumen",18926,https://data.sec.gov/submissions/CIK0000018926.json
+MYL,VTRS,2020-11-17,"Mylan, now Viatris",1792044,https://data.sec.gov/submissions/CIK0001792044.json
+WYND,TNL,2021-02-17,"Wyndham Worldwide then Wyndham Destinations, now Travel + Leisure Co.",1361658,https://www.sec.gov/Archives/edgar/data/1361658/000136165822000013/wyn-20211231.htm
+LB,BBWI,2021-08-03,"L Brands, now Bath & Body Works",701985,https://data.sec.gov/submissions/CIK0000701985.json
+COG,CTRA,2021-10-04,"Cabot Oil & Gas, renamed Coterra",858470,https://data.sec.gov/submissions/CIK0000858470.json
+WLTW,WTW,2022-01-10,Willis Towers Watson,1140536,https://data.sec.gov/submissions/CIK0001140536.json
+VIAC,PARA,2022-02-17,"ViacomCBS, renamed Paramount Global",813828,https://data.sec.gov/submissions/CIK0000813828.json
+HFC,DINO,2022-03-15,"HollyFrontier, now HF Sinclair",1915657,https://www.sec.gov/Archives/edgar/data/1915657/000119312522074381/d326950dex991.htm
+ADS,BFH,2022-04-04,"Alliance Data, now Bread Financial",1101215,https://www.sec.gov/Archives/edgar/data/1101215/000110121522000058/form_8-k.htm
+DISCA,WBD,2022-04-11,"Discovery, renamed Warner Bros. Discovery",1437107,https://data.sec.gov/submissions/CIK0001437107.json
+BLL,BALL,2022-05-10,Ball,9389,https://data.sec.gov/submissions/CIK0000009389.json
+FB,META,2022-06-09,"Facebook, now Meta Platforms",1326801,https://data.sec.gov/submissions/CIK0001326801.json
+ANTM,ELV,2022-06-28,"Anthem, now Elevance Health",1156039,https://data.sec.gov/submissions/CIK0001156039.json
+NLOK,GEN,2022-11-08,"NortonLifeLock, now Gen Digital",849399,https://data.sec.gov/submissions/CIK0000849399.json
+FBHS,FBIN,2022-12-15,"Fortune Brands Home & Security, now Fortune Brands Innovations",1519751,https://www.businesswire.com/news/home/20221215005256/en
+PKI,RVTY,2023-05-16,"PerkinElmer, now Revvity",31791,https://data.sec.gov/submissions/CIK0000031791.json
+FISV,FI,2023-06-07,Fiserv,798354,https://data.sec.gov/submissions/CIK0000798354.json
+RE,EG,2023-07-10,"Everest Re, now Everest Group",1095073,https://data.sec.gov/submissions/CIK0001095073.json
+ABC,COR,2023-08-30,"AmerisourceBergen, now Cencora",1140859,https://data.sec.gov/submissions/CIK0001140859.json
+CDAY,DAY,2024-02-01,"Ceridian, renamed Dayforce",1725057,https://data.sec.gov/submissions/CIK0001725057.json
+PEAK,DOC,2024-03-04,Healthpeak Properties,765880,https://data.sec.gov/submissions/CIK0000765880.json
+FLT,CPAY,2024-03-25,"Fleetcor, now Corpay",1175454,https://data.sec.gov/submissions/CIK0001175454.json
+GPS,GAP,2024-08-22,Gap Inc.,39911,https://www.gapinc.com/en-us/articles/2024/08/gap-inc-to-change-ticker-symbol-to-gap%E2%80%9D-on-august-
+PARA,PSKY,2025-08-08,"Paramount Global, now Paramount Skydance",2041610,https://data.sec.gov/submissions/CIK0002041610.json
+FI,FISV,2025-11-11,"Fiserv, back to its old ticker",798354,https://data.sec.gov/submissions/CIK0000798354.json
+MMC,MRSH,2026-01-14,Marsh McLennan,62709,https://data.sec.gov/submissions/CIK0000062709.json
+BK,BNY,2026-05-21,BNY Mellon,1390777,https://data.sec.gov/submissions/CIK0001390777.json
+SATS,ECHO,2026-06-24,EchoStar,1415404,https://data.sec.gov/submissions/CIK0001415404.json
+EQR,VMRK,2026-08-18,"Equity Residential, now Vivmark Residential",906107,https://data.sec.gov/submissions/CIK0000906107.json
+PSKY,SKYD,2026-10-06,"Paramount Skydance, now Skydance Corp",2041610,https://data.sec.gov/submissions/CIK0002041610.json
