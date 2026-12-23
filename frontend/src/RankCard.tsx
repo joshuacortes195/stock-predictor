@@ -1,12 +1,6 @@
 import { useEffect, useState } from 'react'
+import { couldBeLuck, niceDate, pct, yearSpan, type RankModel } from './ranking'
 import { SkeletonLines, SkeletonSwap } from './ui'
-
-// one backtest's headline numbers, from the ranker's metrics
-interface Perf {
-  annual_return: number
-  max_drawdown: number
-  sharpe: number
-}
 
 interface RankResponse {
   as_of_date: string
@@ -16,10 +10,8 @@ interface RankResponse {
   percentile?: number
   sector?: string
   reasons?: string[]
-  model: { trained_through: string | null; holdout?: { portfolio: Perf; spy?: Perf; date_range: string[] } }
+  model: RankModel
 }
-
-const pct = (n: number) => `${n >= 0 ? '+' : ''}${(n * 100).toFixed(0)}%`
 
 // where this stock ranks against the whole s&p 500 for the coming week
 export default function RankCard({ ticker }: { ticker: string }) {
@@ -59,12 +51,14 @@ export default function RankCard({ ticker }: { ticker: string }) {
 
   if (failed) return null
 
-  const hold = data?.model.holdout
+  // the newest stretch of the test, the whole thing is on the front page
+  const test = data?.model.backtest
+  const recent = test?.periods[test.periods.length - 1]
   return (
     <div className="rounded-2xl bg-card p-6" aria-live="polite">
       <div className="flex items-baseline justify-between gap-3 flex-wrap mb-3">
         <h2 className="font-semibold">This week's rank</h2>
-        {data && <span className="text-sm text-ink-mute">as of {data.as_of_date}</span>}
+        {data && <span className="text-sm text-ink-mute">as of {niceDate(data.as_of_date)}</span>}
       </div>
 
       {/* status line while it loads, kept outside the skeleton so screen readers hear it */}
@@ -93,7 +87,7 @@ export default function RankCard({ ticker }: { ticker: string }) {
               </span>
             </div>
             <p className="text-xs text-ink-mute mb-4">
-              {data.rank <= 20 ? 'In the top 20, the group the model would hold this week.' : 'Ranked against every other S&P 500 stock for the coming week.'}
+              {data.rank <= 20 ? "In this week's top 20." : 'Ranked against every other S&P 500 stock for the coming week.'}
             </p>
             {data.reasons && data.reasons.length > 0 && (
               <ul className="text-sm space-y-1 mb-4">
@@ -108,11 +102,11 @@ export default function RankCard({ ticker }: { ticker: string }) {
           </>
         )}
 
-        {data && hold && (
+        {test && recent && (
           <p className="text-xs text-ink-mute leading-relaxed">
-            Backtest on {hold.date_range[0].slice(0, 4)}–{hold.date_range[1].slice(0, 4)}, data the model never trained on: holding the top 20 each week returned{' '}
-            {pct(hold.portfolio.annual_return)} a year after trading costs vs {hold.spy ? pct(hold.spy.annual_return) : 'n/a'} for SPY, with a worst drop of {pct(hold.portfolio.max_drawdown)}.
-            Past results don't promise future ones. Not financial advice.
+            Tested over {yearSpan(recent.dates)}, holding a top 20 built this way returned {pct(recent.annual_return.mean)} a year after
+            costs (the average of {test.runs} runs) against {pct(recent.spy_annual_return)} for SPY.
+            {couldBeLuck(recent) && ' That lead could still be luck.'} Not investment advice.
           </p>
         )}
       </SkeletonSwap>

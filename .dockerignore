@@ -1,6 +1,8 @@
 .git
 .venv
 data/
+# the app shows the seed test, so that one small file goes in
+!data/snapshots/*.results.json
 notebooks/
 tests/
 frontend/node_modules/

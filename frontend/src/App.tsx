@@ -5,6 +5,9 @@ import AccountPanel from './AccountPanel'
 import Watchlist from './Watchlist'
 import ConfirmDialog from './ConfirmDialog'
 import RankCard from './RankCard'
+import TopTwenty from './TopTwenty'
+import TrackRecord from './TrackRecord'
+import { useTopList } from './ranking'
 import { HORIZONS, type Horizon } from './horizons'
 import { FocusStage, GlidePill, IconSwap, ProgressButton, SkeletonSwap, useOriginFrom, usePresence } from './ui'
 
@@ -559,7 +562,14 @@ function App() {
   const [theme, setTheme] = useState<Theme>(loadTheme)
   const [confirmLogout, setConfirmLogout] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
+  // the top 20 the app opens on
+  const { list: topList, status: listStatus } = useTopList()
   const boxRef = useRef<HTMLDivElement>(null)
+  // focus moves between these two when a stock opens and closes
+  const backRef = useRef<HTMLButtonElement>(null)
+  const topRef = useRef<HTMLHeadingElement>(null)
+  // counts searches, so an answer to an old one gets ignored
+  const searchId = useRef(0)
   // refs for the top nav, the horizon row and the ticker list, the pills and popovers need them
   const navRef = useRef<HTMLElement>(null)
   const horizonRowRef = useRef<HTMLDivElement>(null)
@@ -631,6 +641,29 @@ function App() {
     }
   }
 
+  // drops the open stock so the top 20 shows again
+  function clearSearch() {
+    searchId.current++
+    setLoading(false)
+    setResult(null)
+    setError(null)
+    setTicker('')
+  }
+
+  // opens a stock from the list, starting at the top of its page
+  function openFromList(symbol: string) {
+    void search(symbol)
+    requestAnimationFrame(() => {
+      window.scrollTo(0, 0)
+      backRef.current?.focus({ preventScroll: true })
+    })
+  }
+
+  function backToList() {
+    clearSearch()
+    requestAnimationFrame(() => topRef.current?.focus())
+  }
+
   async function logout() {
     await fetch('/api/auth/logout', {
       method: 'POST',
@@ -640,9 +673,7 @@ function App() {
     setUser(null)
     // Back to a clean home screen — don't leave the previous session's
     // search result (and its Save state) on display.
-    setResult(null)
-    setError(null)
-    setTicker('')
+    clearSearch()
     go('search')
   }
 
@@ -695,7 +726,8 @@ function App() {
         void search(options[activeIdx].symbol)
       }
       // otherwise fall through to the form submit with the typed text
-    } else if (e.key === 'Escape') {
+    } else if (e.key === 'Escape' || e.key === 'Tab') {
+      // tabbing past closes it too, so it doesn't cover the top 20
       setOpen(false)
       setActiveIdx(-1)
     }
@@ -710,9 +742,11 @@ function App() {
     setTicker(s)
     setLoading(true)
     setError(null)
+    const id = ++searchId.current
     try {
       const res = await fetch(`/api/predict?ticker=${encodeURIComponent(s)}&horizon=${h}`)
       const data: Prediction | ApiError = await res.json()
+      if (id !== searchId.current) return
       if (!res.ok) {
         setError('error' in data ? data.error : 'Something went wrong.')
         setResult(null)
@@ -723,10 +757,11 @@ function App() {
         localStorage.setItem(RECENTS_KEY, JSON.stringify(next))
       }
     } catch {
+      if (id !== searchId.current) return
       setError('Could not reach the API. Is the Flask server running?')
       setResult(null)
     } finally {
-      setLoading(false)
+      if (id === searchId.current) setLoading(false)
     }
   }
 
@@ -747,24 +782,30 @@ function App() {
       : (view === 'watchlist' || view === 'account') && !user && authChecked
         ? 'auth'
         : view
+  // the front page is the search view with no stock open, it gets a second column on wide screens
+  const home = effectiveView === 'search' && !result && !loading
 
   return (
     <div className="min-h-dvh bg-surface text-ink flex flex-col items-center px-4 py-14
                     transition-colors duration-300 motion-reduce:transition-none">
-      <main className="w-full max-w-xl">
+      <main className={`w-full max-w-xl ${home ? 'lg:max-w-5xl' : ''}`}>
         <div className="flex items-center gap-2.5 mb-1">
           <span className="inline-block w-2.5 h-2.5 rounded-sm bg-accent" aria-hidden="true" />
           <h1 className="text-2xl font-semibold tracking-tight">Stock Movement Predictor</h1>
         </div>
         <p className="text-ink-mute mb-5">
-          Search a ticker for a model-driven direction prediction.
+          Every week a model ranks the S&amp;P 500 by which stocks look most likely to beat the rest.
         </p>
 
         {/* top nav, the pill slides under the view you're on */}
         <nav ref={navRef} aria-label="Main" className="relative glide-host flex items-center gap-1.5 mb-6 pb-3">
           <button
             type="button"
-            onClick={() => go('search')}
+            onClick={() => {
+              // already on search means take me back to the top 20
+              if (effectiveView === 'search') clearSearch()
+              go('search')
+            }}
             aria-current={effectiveView === 'search' ? 'page' : undefined}
             aria-label="Search"
             title="Search"
@@ -854,7 +895,7 @@ function App() {
         )}
 
         <div hidden={effectiveView !== 'search'}>
-        <form onSubmit={handleSubmit} className="flex gap-2 mb-3">
+        <form onSubmit={handleSubmit} className="flex gap-2 mb-6 max-w-xl">
           <div className="relative flex-1" ref={boxRef}>
             <input
               type="text"
@@ -867,7 +908,7 @@ function App() {
               onFocus={() => setOpen(true)}
               onKeyDown={onInputKeyDown}
               maxLength={11}
-              placeholder="e.g. AAPL"
+              placeholder="Ticker, e.g. AAPL"
               autoComplete="off"
               autoCapitalize="characters"
               spellCheck={false}
@@ -987,8 +1028,21 @@ function App() {
           </ProgressButton>
         </form>
 
+        {/* the way back to the top 20 while a stock is open */}
+        {!home && (
+          <button
+            ref={backRef}
+            type="button"
+            onClick={backToList}
+            className="min-h-11 -ml-3 px-3 mb-2 rounded-md text-sm font-medium cursor-pointer text-ink-mute hover:text-ink
+                       transition-colors duration-150"
+          >
+            ← Back to the top 20
+          </button>
+        )}
+
         {/* horizon tabs on the left, save toggle on the right, the save toggle drops under the tabs on phones */}
-        <div className="flex flex-wrap items-center gap-x-1 gap-y-2 mb-6">
+        {!home && <div className="flex flex-wrap items-center gap-x-1 gap-y-2 mb-6">
           {/* horizon tabs, the pill slides under the picked one */}
           <div ref={horizonRowRef} className="relative glide-host flex flex-wrap items-center gap-1" role="group" aria-label="Prediction horizon">
             {HORIZONS.map((h) => (
@@ -1037,7 +1091,7 @@ function App() {
               </IconSwap>
             </button>
           )}
-        </div>
+        </div>}
 
         {/* Screen-reader announcements for async state; visual users get the
             skeleton / result cards below. */}
@@ -1071,25 +1125,11 @@ function App() {
         )}
 
 
-        {!result && !error && !loading && (
-          <div className="rounded-xl bg-card-2 px-6 py-8 text-center">
-            <p className="text-sm text-ink-mute mb-4">
-              No prediction yet — search a ticker above, or try one of these:
-            </p>
-            <div className="flex flex-wrap justify-center gap-2">
-              {(recents.length > 0 ? recents : ['AAPL', 'MSFT', 'NVDA', 'QCOM']).map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => void search(s)}
-                  className="rounded-full bg-card px-4 py-1.5 pointer-coarse:py-3
-                             font-mono text-sm cursor-pointer hover:bg-card-2
-                             transition-colors duration-150"
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
+        {/* the front page: the top 20, and how well the ranking has really done */}
+        {home && (
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] items-start">
+            <TopTwenty list={topList} status={listStatus} onPick={openFromList} headingRef={topRef} />
+            <TrackRecord model={topList.model} />
           </div>
         )}
 

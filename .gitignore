@@ -30,6 +30,8 @@ models/*
 !models/ranker_lagged.joblib
 !models/ranker_metrics.json
 !models/ranker_holdout_curve.csv
+# the saved top 20 the app opens on
+!models/front_page.json
 
 # Secrets / local config
 .env

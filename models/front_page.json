@@ -1,0 +1,311 @@
+{
+  "made_on": "2026-12-23",
+  "as_of_date": "2026-12-23",
+  "total": 502,
+  "model": {
+    "trained_through": "2026-11-20",
+    "backtest": {
+      "tested_on": "2026-12-04",
+      "runs": 10,
+      "periods": [
+        {
+          "dates": [
+            "2018-01-05",
+            "2023-12-29"
+          ],
+          "annual_return": {
+            "mean": 0.14315183358818537,
+            "low": 0.12910023504614632,
+            "high": 0.16125416634724843
+          },
+          "spy_annual_return": 0.11205071408200573,
+          "max_drawdown": -0.4315413744913424,
+          "spy_max_drawdown": -0.31790515005359343,
+          "sharpe_over_cash": 0.5328653624024725,
+          "spy_sharpe_over_cash": 0.5584664337817279,
+          "gap_to_spy": {
+            "gap_per_year": 0.051300972428910664,
+            "low": -0.0890758825184284,
+            "high": 0.2138360182005292
+          },
+          "runs_behind_spy": {
+            "2018": 10,
+            "2019": 1,
+            "2020": 0,
+            "2021": 0,
+            "2022": 10,
+            "2023": 10
+          }
+        },
+        {
+          "dates": [
+            "2024-01-05",
+            "2026-11-20"
+          ],
+          "annual_return": {
+            "mean": 0.29754770967915045,
+            "low": 0.27104864112229765,
+            "high": 0.348104093715911
+          },
+          "spy_annual_return": 0.17907952729886278,
+          "max_drawdown": -0.22125728535116437,
+          "spy_max_drawdown": -0.19679543013188738,
+          "sharpe_over_cash": 1.148035264202659,
+          "spy_sharpe_over_cash": 0.8365199273563243,
+          "gap_to_spy": {
+            "gap_per_year": 0.10477671090134998,
+            "low": -0.04122191590902669,
+            "high": 0.2536160665245549
+          },
+          "runs_behind_spy": {
+            "2024": 9,
+            "2025": 1,
+            "2026": 0
+          }
+        }
+      ]
+    }
+  },
+  "top": [
+    {
+      "ticker": "ES",
+      "name": "Eversource Energy",
+      "rank": 1,
+      "percentile": 1.0,
+      "sector": "Utilities",
+      "reasons": [
+        "last week's return (low vs peers)",
+        "3-month volatility (low vs peers)",
+        "market beta (low vs peers)"
+      ]
+    },
+    {
+      "ticker": "HAS",
+      "name": "Hasbro",
+      "rank": 2,
+      "percentile": 0.998,
+      "sector": "Consumer Discretionary",
+      "reasons": [
+        "last week's return (low vs peers)",
+        "3-month return vs its sector (high vs peers)",
+        "1-month return (low vs peers)"
+      ]
+    },
+    {
+      "ticker": "ROP",
+      "name": "Roper Technologies",
+      "rank": 3,
+      "percentile": 0.996,
+      "sector": "Information Technology",
+      "reasons": [
+        "last week's return (low vs peers)",
+        "Information Technology sector",
+        "3-month return vs its sector (high vs peers)"
+      ]
+    },
+    {
+      "ticker": "WDAY",
+      "name": "Workday, Inc.",
+      "rank": 4,
+      "percentile": 0.994,
+      "sector": "Information Technology",
+      "reasons": [
+        "Information Technology sector",
+        "last week's return (low vs peers)",
+        "3-month return (low vs peers)"
+      ]
+    },
+    {
+      "ticker": "ERIE",
+      "name": "Erie Indemnity",
+      "rank": 5,
+      "percentile": 0.992,
+      "sector": "Financials",
+      "reasons": [
+        "last week's return (low vs peers)",
+        "market beta (low vs peers)",
+        "1-month return (low vs peers)"
+      ]
+    },
+    {
+      "ticker": "CBOE",
+      "name": "Cboe Global Markets",
+      "rank": 6,
+      "percentile": 0.99,
+      "sector": "Financials",
+      "reasons": [
+        "last week's return (low vs peers)",
+        "3-month return vs its sector (high vs peers)",
+        "market beta (low vs peers)"
+      ]
+    },
+    {
+      "ticker": "PNW",
+      "name": "Pinnacle West Capital",
+      "rank": 7,
+      "percentile": 0.988,
+      "sector": "Utilities",
+      "reasons": [
+        "last week's return (low vs peers)",
+        "1-month return (low vs peers)",
+        "stock-specific volatility (low vs peers)"
+      ]
+    },
+    {
+      "ticker": "KO",
+      "name": "Coca-Cola Company (The)",
+      "rank": 8,
+      "percentile": 0.9861,
+      "sector": "Consumer Staples",
+      "reasons": [
+        "last week's return (low vs peers)",
+        "3-month volatility (low vs peers)",
+        "market beta (low vs peers)"
+      ]
+    },
+    {
+      "ticker": "MDLZ",
+      "name": "Mondelez International",
+      "rank": 9,
+      "percentile": 0.9841,
+      "sector": "Consumer Staples",
+      "reasons": [
+        "last week's return (low vs peers)",
+        "market beta (low vs peers)",
+        "1-month return (low vs peers)"
+      ]
+    },
+    {
+      "ticker": "MAR",
+      "name": "Marriott International",
+      "rank": 10,
+      "percentile": 0.9821,
+      "sector": "Consumer Discretionary",
+      "reasons": [
+        "last week's return (low vs peers)",
+        "1-month return (low vs peers)",
+        "stock-specific volatility (low vs peers)"
+      ]
+    },
+    {
+      "ticker": "ATO",
+      "name": "Atmos Energy",
+      "rank": 11,
+      "percentile": 0.9801,
+      "sector": "Utilities",
+      "reasons": [
+        "3-month volatility (low vs peers)",
+        "last week's return (low vs peers)",
+        "market beta (low vs peers)"
+      ]
+    },
+    {
+      "ticker": "AVY",
+      "name": "Avery Dennison",
+      "rank": 12,
+      "percentile": 0.9781,
+      "sector": "Materials",
+      "reasons": [
+        "last week's return (low vs peers)",
+        "1-month return (low vs peers)",
+        "stock-specific volatility (low vs peers)"
+      ]
+    },
+    {
+      "ticker": "PKG",
+      "name": "Packaging Corporation of America",
+      "rank": 13,
+      "percentile": 0.9761,
+      "sector": "Materials",
+      "reasons": [
+        "last week's return (low vs peers)",
+        "3-month return (low vs peers)",
+        "1-month return (low vs peers)"
+      ]
+    },
+    {
+      "ticker": "CTSH",
+      "name": "Cognizant",
+      "rank": 14,
+      "percentile": 0.9741,
+      "sector": "Information Technology",
+      "reasons": [
+        "Information Technology sector",
+        "last week's return (low vs peers)",
+        "price vs 50-day average (low vs peers)"
+      ]
+    },
+    {
+      "ticker": "TYL",
+      "name": "Tyler Technologies",
+      "rank": 15,
+      "percentile": 0.9721,
+      "sector": "Information Technology",
+      "reasons": [
+        "Information Technology sector",
+        "3-month return vs its sector (high vs peers)",
+        "last week's return (low vs peers)"
+      ]
+    },
+    {
+      "ticker": "EXC",
+      "name": "Exelon",
+      "rank": 16,
+      "percentile": 0.9701,
+      "sector": "Utilities",
+      "reasons": [
+        "3-month volatility (low vs peers)",
+        "last week's return (low vs peers)",
+        "market beta (low vs peers)"
+      ]
+    },
+    {
+      "ticker": "JNJ",
+      "name": "Johnson & Johnson",
+      "rank": 17,
+      "percentile": 0.9681,
+      "sector": "Health Care",
+      "reasons": [
+        "last week's return (low vs peers)",
+        "1-month return (low vs peers)",
+        "market beta (low vs peers)"
+      ]
+    },
+    {
+      "ticker": "REG",
+      "name": "Regency Centers",
+      "rank": 18,
+      "percentile": 0.9661,
+      "sector": "Real Estate",
+      "reasons": [
+        "last week's return (low vs peers)",
+        "3-month volatility (low vs peers)",
+        "stock-specific volatility (low vs peers)"
+      ]
+    },
+    {
+      "ticker": "LNT",
+      "name": "Alliant Energy",
+      "rank": 19,
+      "percentile": 0.9641,
+      "sector": "Utilities",
+      "reasons": [
+        "3-month volatility (low vs peers)",
+        "last week's return (low vs peers)",
+        "1-month return (low vs peers)"
+      ]
+    },
+    {
+      "ticker": "PTC",
+      "name": "PTC Inc.",
+      "rank": 20,
+      "percentile": 0.9622,
+      "sector": "Information Technology",
+      "reasons": [
+        "Information Technology sector",
+        "last week's return (low vs peers)",
+        "3-month return vs its sector (high vs peers)"
+      ]
+    }
+  ]
+}

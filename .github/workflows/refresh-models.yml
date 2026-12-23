@@ -10,6 +10,11 @@ on:
 permissions:
   contents: write
 
+# never at the same time as the weekly top 20, they both commit to models/
+concurrency:
+  group: commit-models
+  cancel-in-progress: false
+
 jobs:
   refresh:
     runs-on: ubuntu-latest
@@ -19,6 +24,9 @@ jobs:
       PYTHONDONTWRITEBYTECODE: "1"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # the newest master, even if this had to wait for the other job
+          ref: master
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.13"
@@ -30,6 +38,9 @@ jobs:
       - run: python scripts/train_model.py
       # the weekly ranker, only replaced when the new one is better
       - run: python scripts/refresh_models.py
+      # a new model means a new top 20 for the front page. if yahoo is down the old list stays, with its own date
+      - run: python scripts/save_front_page.py
+        continue-on-error: true
       # commits under my name so the history stays mine, render picks up the push
       - name: commit models
         env:

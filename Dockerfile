@@ -4,6 +4,8 @@ WORKDIR /build
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./
+# the saved top 20 gets built into the page, the import in the frontend is ../../models from src
+COPY models/front_page.json /models/front_page.json
 RUN npm run build
 
 # Stage 2: Python serving image (Flask + models + built frontend)
@@ -16,6 +18,8 @@ RUN pip install --no-cache-dir -r requirements-serve.txt
 COPY src/ src/
 COPY api/ api/
 COPY models/ models/
+# the seed test results shown next to the ranking
+COPY data/snapshots/ data/snapshots/
 COPY --from=frontend /build/dist frontend/dist/
 
 # Lambda Web Adapter: on AWS Lambda this extension turns function

@@ -15,7 +15,7 @@ from pathlib import Path
 import pandas as pd
 
 from train_ranker import HOLDOUT_START, ROOT, SELECTION_START, load_tables
-from stock_predictor.ranking import backtest, bootstrap_gap, summarize_backtest, walk_forward_scores
+from stock_predictor.ranking import FEATURES, backtest, bootstrap_gap, summarize_backtest, walk_forward_scores
 
 PERIODS = {"2018 to 2023": (SELECTION_START, HOLDOUT_START), "2024 on": (HOLDOUT_START, "2100-01-01")}
 # what gets averaged over the seeds
@@ -42,6 +42,10 @@ def summarize_seeds(runs: dict[int, pd.DataFrame]) -> dict:
     for b in ("spy", "equal_weight"):
         out[f"gap_to_{b}"] = bootstrap_gap(table.mean(axis=1), bench[b])
         out[f"gap_to_{b}_by_seed"] = {str(s): bootstrap_gap(table[s], bench[b]) for s in table}
+    # how many of the runs ended each year behind spy, an average can hide a year where nearly all of them lost
+    year = lambda s: (1 + s).groupby(s.index.year).prod()
+    behind = table.apply(year).lt(year(bench["spy"]), axis=0).sum(axis=1)
+    out["runs_behind_spy"] = {str(y): int(n) for y, n in behind.items()}
     return out
 
 
@@ -67,7 +71,8 @@ def main() -> None:
         pd.concat(runs[p][seed].assign(period=p) for p in PERIODS).to_csv(out / f"weekly_seed_{seed}.csv", index=False)
         print(seed, {p: round(summarize_backtest(runs[p][seed])["portfolio"]["annual_return"], 4) for p in PERIODS}, flush=True)
 
-    result = {"model": kind, "seeds": args.seeds, "data": Path(args.data).name,
+    # the inputs are saved too, so the app can tell if the model it runs is still the recipe that got tested
+    result = {"model": kind, "features": FEATURES, "seeds": args.seeds, "data": Path(args.data).name,
               "results": {p: summarize_seeds(r) for p, r in runs.items()}}
     (out / "seeds.json").write_text(json.dumps(result, indent=2))
     print(json.dumps(result["results"], indent=2))
