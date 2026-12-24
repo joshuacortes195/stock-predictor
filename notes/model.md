@@ -633,3 +633,6 @@ Idea from the list (approved pitch drop-market-features). Retrained the lgbm_ble
 2 of 4 configs used. B beat the baseline on Sharpe, return, drawdown and turnover but IC went down, so I looked at the holdout once for B and the baseline: baseline +31.6%/yr, Sharpe 1.38, IC 0.0353, max DD -23.5%; B +13.7%/yr, Sharpe 0.68, IC 0.0126, max DD -19.7%. Much worse on the holdout, nothing adjusted after seeing it.
 
 Verdict: ruled out, the selection win was a lower-IC, lower-turnover change that doesn't hold up, so the market features are earning their keep out of sample. No branch. up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3) anyway. Added one pitch (min-leaf-size). tree-count and column-sampling are still open.
+
+## 2026-12-24: tree count (150 and 600 vs 300), no result
+I tried to run baseline 300, 150 and 600 trees at the same time on a 4 core box. Each lightgbm fit uses all cores, so the three runs fought each other and none finished in 30 minutes. No numbers, nothing tried that counts against the 4 config limit, no holdout looked at, nothing shipped. Next time: run one config at a time (about 10 to 12 minutes each when alone), or cut n_jobs. Idea stays open in ideas.md.
