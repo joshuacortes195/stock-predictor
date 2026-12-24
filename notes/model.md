@@ -636,3 +636,14 @@ Verdict: ruled out, the selection win was a lower-IC, lower-turnover change that
 
 ## 2026-12-24: tree count (150 and 600 vs 300), no result
 I tried to run baseline 300, 150 and 600 trees at the same time on a 4 core box. Each lightgbm fit uses all cores, so the three runs fought each other and none finished in 30 minutes. No numbers, nothing tried that counts against the 4 config limit, no holdout looked at, nothing shipped. Next time: run one config at a time (about 10 to 12 minutes each when alone), or cut n_jobs. Idea stays open in ideas.md.
+
+## 2026-12-24: tree count, 150 and 600 vs 300 (not shipped)
+Idea from the list (approved pitch tree-count). Ran the lgbm_blend walk-forward on 2018-2023 one config at a time this time (about 10 min each on 4 cores), only n_estimators changed in both models of the blend, learning rate 0.03, refit every 26 weeks, 5 bps per side, fresh data pull, market columns checked non-null. Scratch script, nothing committed.
+
+| config | sel IC | sel Sharpe | ann return | max DD | turnover |
+|---|---|---|---|---|---|
+| baseline 300 trees | 0.0233 | 0.65 | 15.9% | -40.8% | 0.65 |
+| A: 150 trees | 0.0235 | 0.68 | 14.9% | -38.2% | 0.64 |
+| B: 600 trees | 0.0195 | 0.62 | 16.3% | -46.9% | 0.66 |
+
+3 of 4 configs used (counting the baseline as one rerun). 150 trees gave a small Sharpe and drawdown gain but IC is flat and return is lower, which is inside the noise I've seen between runs on this data (baseline Sharpe has moved 0.55 to 0.72 across pulls). 600 is worse on IC and drawdown, so more trees overfit. Holdout not looked at. Verdict: ruled out, no clear win, no branch. up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3) anyway. Added one pitch (reg-lambda). column-sampling is still open.

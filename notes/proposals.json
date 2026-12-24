@@ -275,5 +275,13 @@
     "why": "The leaf minimum sets how much noise a single split can fit and was never tuned.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "reg-lambda",
+    "title": "Try stronger L2 penalty on the tree leaves",
+    "pitch": "Retrain the blend with reg_lambda 30 and 100 instead of 10 and compare on 2018 to 2023 only, same refits and costs, 2 configs.",
+    "why": "The leaf penalty was never tuned and noisy returns may want more shrinkage than trees or leaf count give.",
+    "size": "small",
+    "status": "new"
   }
 ]
