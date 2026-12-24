@@ -60,6 +60,8 @@ def main() -> None:
         "made_on": pd.Timestamp.now(tz="America/New_York").strftime("%Y-%m-%d"),
         "as_of_date": ranking["as_of_date"], "total": ranking["total"],
         "model": model_info(ranker), "top": ranking["rows"][:TOP_N],
+        # every ranked symbol from a to z, the entrance draws them. the order says nothing about their rank
+        "symbols": sorted(r["ticker"] for r in ranking["rows"]),
     }
     OUT.write_text(json.dumps(page, indent=2) + "\n")
     print(f"saved the top {TOP_N} of {page['total']} from prices through {page['as_of_date']}")

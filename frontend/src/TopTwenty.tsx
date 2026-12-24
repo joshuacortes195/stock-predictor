@@ -4,11 +4,12 @@ import { daysOld, niceDate, sharedReason, verdict, type ListStatus, type TopList
 // after this many days a list isn't this week's anymore
 const WEEK = 7
 
-// the line under the heading that says where the list came from
+// the line under the heading that says where the list came from. short enough to stay on one line on a phone,
+// so the rows don't jump when it changes
 function statusText(list: TopList, status: ListStatus) {
-  const copy = list.made_on ? `saved copy from ${niceDate(list.made_on)}` : 'last list the server sent'
-  if (status === 'checking') return `This is the ${copy}. Checking the server for newer prices…`
-  if (status === 'offline') return `The server didn't answer, so this is the ${copy}.`
+  const saved = `Saved ${niceDate(list.made_on ?? list.as_of_date)}.`
+  if (status === 'checking') return `${saved} Checking for newer prices…`
+  if (status === 'offline') return `${saved} The server didn't answer.`
   return 'Checked with the server just now.'
 }
 
@@ -62,7 +63,8 @@ export default function TopTwenty({ list, status, onPick, headingRef }: {
                          hover:bg-card-2 focus-visible:-outline-offset-2 transition-colors duration-150"
             >
               <span className="w-6 shrink-0 text-right font-mono tabular-nums text-sm text-ink-mute">{s.rank}</span>
-              <span className="w-14 shrink-0 font-mono font-semibold">{s.ticker}</span>
+              {/* the entrance lands on this one, see entrance.ts */}
+              <span className="w-14 shrink-0 font-mono font-semibold"><span data-symbol={s.ticker}>{s.ticker}</span></span>
               {/* the company, and the biggest push its rank got besides the shared one */}
               <span className="flex-1 min-w-0">
                 <span className="block text-sm truncate">{s.name}</span>

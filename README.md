@@ -43,7 +43,7 @@ cd frontend && npm install && npm run build && cd ..
 python api/app.py        # http://127.0.0.1:5001, trained models are included
 ```
 
-Run the tests with `pytest tests/ -q`. To retrain the ranker, run `python scripts/download_data.py` and then `python scripts/train_ranker.py`.
+Run the tests with `pytest tests/ -q`, and `npm test` in `frontend/`. To retrain the ranker, run `python scripts/download_data.py` and then `python scripts/train_ranker.py`.
 
 ## More
 

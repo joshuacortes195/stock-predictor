@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import savedFile from '../../models/front_page.json'
+import savedFile from '../../models/front_page.json' with { type: 'json' }
 
 // one stretch of years from the seed test, next to spy over the same dates
 export interface Period {
@@ -45,11 +45,20 @@ export interface TopList {
   top: Pick[]
 }
 
+// the saved file also lists every ranked symbol from a to z, with no ranks
+interface SavedList extends TopList {
+  symbols: string[]
+}
+
 // the list that ships inside the page, made by scripts/save_front_page.py. the type is ours and not guessed from
 // the file, so a new file from the saturday job can't break the build
-export const SAVED = savedFile as unknown as TopList
+export const SAVED = savedFile as unknown as SavedList
 
 export type ListStatus = 'checking' | 'checked' | 'offline'
+
+// the entrance lands symbols on their rows, so the server's list waits until it's over before moving any
+let ready: Promise<void> = Promise.resolve()
+export const holdListUntil = (p: Promise<void>) => void (ready = p)
 
 // starts on the saved list right away, then swaps in the server's once it answers.
 // the server answers 202 while it's still ranking after a cold start, so it gets asked again every 5 seconds
@@ -71,6 +80,7 @@ export function useTopList() {
         }
         if (res.status !== 200) return setStatus('offline')
         const live: TopList = await res.json()
+        await ready
         if (stop) return
         // a server stuck on old prices never replaces a newer saved list
         if (live.as_of_date >= SAVED.as_of_date) setList(live)

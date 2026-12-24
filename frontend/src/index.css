@@ -74,6 +74,11 @@
   --color-scrim: rgb(29 36 51 / 0.45);
 }
 
+/* the page's own symbols stay hidden while the entrance is flying them in, screen readers still get them */
+.entering [data-symbol] {
+  opacity: 0;
+}
+
 /* Keyboard users get the same accent focus treatment on every control, not
    just the search input. */
 @layer base {

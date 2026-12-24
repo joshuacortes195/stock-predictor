@@ -118,6 +118,9 @@ def test_saved_list_is_whole_and_up_to_date_with_the_results():
     page = json.loads((ROOT / "models" / "front_page.json").read_text())
     assert [s["rank"] for s in page["top"]] == list(range(1, 21)) and page["total"] >= save_front_page.MIN_STOCKS
     assert page["as_of_date"] <= page["made_on"]
+    # the entrance draws exactly the stocks that got ranked, a to z so nothing hints at a rank
+    assert page["symbols"] == sorted(set(page["symbols"])) and len(page["symbols"]) == page["total"]
+    assert {s["ticker"] for s in page["top"]} <= set(page["symbols"])
     assert page["model"]["backtest"] == api_app.RANKER_INFO["backtest"]
 
 
