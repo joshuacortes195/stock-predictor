@@ -1,0 +1,25 @@
+diff --git a/src/stock_predictor/ranking.py b/src/stock_predictor/ranking.py
+index 9d736ba..3a6cc56 100644
+--- a/src/stock_predictor/ranking.py
++++ b/src/stock_predictor/ranking.py
+@@ -264,7 +264,7 @@ class RankerModel:
+         import lightgbm as lgb
+         # small, heavily regularized trees, stock returns are mostly noise
+         params = dict(
+-            n_estimators=300, learning_rate=0.03, num_leaves=15, min_child_samples=1000,
++            n_estimators=300, learning_rate=0.03, num_leaves=15, min_child_samples=2000,
+             subsample=0.7, subsample_freq=1, colsample_bytree=0.7, reg_lambda=10.0,
+             random_state=self.seed, verbose=-1, n_jobs=-1,
+         )
+diff --git a/tests/test_min_leaf.py b/tests/test_min_leaf.py
+new file mode 100644
+index 0000000..ffe6fee
+--- /dev/null
++++ b/tests/test_min_leaf.py
+@@ -0,0 +1,6 @@
++from stock_predictor.ranking import RankerModel
++
++
++# the trees need a big leaf minimum so single splits can't fit noise
++def test_min_leaf_size():
++    assert RankerModel(kind="lgbm_blend")._new().get_params()["min_child_samples"] == 2000

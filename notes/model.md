@@ -658,3 +658,21 @@ Idea from the list (approved pitch column-sampling). Ran the lgbm_blend walk-for
 | B: 0.4 | 0.0214 | 0.62 | 14.8% | -40.9% | 0.63 |
 
 3 of 4 configs used (baseline counted). Neither beat the baseline on Sharpe, return or drawdown, IC flat to lower. Holdout not looked at. Verdict: ruled out, no branch. Added one pitch (extra-trees). min-leaf-size is still open.
+
+## 2026-12-25: minimum leaf size, 500 and 2000 vs 1000 (won, not pushed)
+Idea from the list (approved pitch min-leaf-size). Ran the lgbm_blend walk-forward on 2018-2023 one config at a time, only min_child_samples changed in both models of the blend (300 trees, refit every 26 weeks, 5 bps per side), fresh data pull, market columns checked non-null. Scratch script.
+
+| config | sel IC | sel Sharpe | ann return | max DD |
+|---|---|---|---|---|
+| baseline 1000 | 0.0225 | 0.59 | 14.1% | -41.0% |
+| A: 500 | 0.0199 | 0.62 | 15.6% | -46.3% |
+| B: 2000 | 0.0279 | 0.71 | 17.0% | -39.4% |
+
+3 of 4 configs used (baseline counted). 2000 beat the baseline on IC, Sharpe, return and drawdown; 500 lost on IC and drawdown so I dropped it. Looked at the holdout once, for 1000 and 2000 only:
+
+| holdout | IC | Sharpe | ann return | max DD |
+|---|---|---|---|---|
+| 1000 | 0.0329 | 1.32 | +29.2% | -19.9% |
+| 2000 | 0.0302 | 1.37 | +31.6% | -22.5% |
+
+Return and Sharpe went up, IC and drawdown a bit worse (small). Nothing adjusted after seeing it. Verdict: win, but I did not push a branch because up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3). The change is one line (min_child_samples 1000 to 2000 in ranking.py) plus a small test, saved as notes/patches/min-leaf-size.patch to apply once a slot frees. 125 tests pass with it. It touches ranking.py so it would be held for Josh anyway. Proposals already has 2 new, so no extra pitch needed beyond those (reg-lambda, extra-trees).
