@@ -676,3 +676,6 @@ Idea from the list (approved pitch min-leaf-size). Ran the lgbm_blend walk-forwa
 | 2000 | 0.0302 | 1.37 | +31.6% | -22.5% |
 
 Return and Sharpe went up, IC and drawdown a bit worse (small). Nothing adjusted after seeing it. Verdict: win, but I did not push a branch because up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3). The change is one line (min_child_samples 1000 to 2000 in ranking.py) plus a small test, saved as notes/patches/min-leaf-size.patch to apply once a slot frees. 125 tests pass with it. It touches ranking.py so it would be held for Josh anyway. Added one pitch (min-leaf-size-3000).
+
+## 2026-12-25: skipped this run
+Nothing changed: no open ideas, no failed branches of mine, and up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3). Proposals already has 3 new. Nothing started.
