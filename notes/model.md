@@ -647,3 +647,14 @@ Idea from the list (approved pitch tree-count). Ran the lgbm_blend walk-forward 
 | B: 600 trees | 0.0195 | 0.62 | 16.3% | -46.9% | 0.66 |
 
 3 of 4 configs used (counting the baseline as one rerun). 150 trees gave a small Sharpe and drawdown gain but IC is flat and return is lower, which is inside the noise I've seen between runs on this data (baseline Sharpe has moved 0.55 to 0.72 across pulls). 600 is worse on IC and drawdown, so more trees overfit. Holdout not looked at. Verdict: ruled out, no clear win, no branch. up-day-share, seed-bagging and skew-feature are still waiting for Josh (cap of 3) anyway. Added one pitch (reg-lambda). column-sampling is still open.
+
+## 2026-12-24: column sampling 0.5 and 0.4 vs 0.7 (not shipped)
+Idea from the list (approved pitch column-sampling). Ran the lgbm_blend walk-forward on 2018-2023 one config at a time, only colsample_bytree changed in both models of the blend (300 trees, refit every 26 weeks, 5 bps per side), fresh data pull, market columns checked non-null. Scratch script, nothing committed.
+
+| config | sel IC | sel Sharpe | ann return | max DD | turnover |
+|---|---|---|---|---|---|
+| baseline 0.7 | 0.0230 | 0.65 | 16.1% | -40.5% | 0.64 |
+| A: 0.5 | 0.0231 | 0.62 | 15.3% | -42.5% | 0.63 |
+| B: 0.4 | 0.0214 | 0.62 | 14.8% | -40.9% | 0.63 |
+
+3 of 4 configs used (baseline counted). Neither beat the baseline on Sharpe, return or drawdown, IC flat to lower. Holdout not looked at. Verdict: ruled out, no branch. Added one pitch (extra-trees). min-leaf-size is still open.

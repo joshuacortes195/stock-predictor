@@ -284,5 +284,13 @@
     "why": "The leaf penalty was never tuned and noisy returns may want more shrinkage than trees or leaf count give.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "extra-trees",
+    "title": "Try randomized split points in the trees",
+    "pitch": "Turn on lightgbm extra_trees so each split uses a random threshold instead of the best one, and compare on 2018 to 2023 only with 2 configs (extra_trees alone, and extra_trees with 600 trees).",
+    "why": "Random thresholds are a cheap way to cut how much noise each split can fit.",
+    "size": "small",
+    "status": "new"
   }
 ]
