@@ -292,5 +292,13 @@
     "why": "Random thresholds are a cheap way to cut how much noise each split can fit.",
     "size": "small",
     "status": "new"
+  },
+  {
+    "id": "min-leaf-size-3000",
+    "title": "Try an even larger minimum leaf size",
+    "pitch": "After 2000 won over 1000, retrain with min_child_samples 3000 and 4000 and compare on 2018 to 2023 only against 2000, 2 configs.",
+    "why": "The trend from 500 to 2000 was improving, so the best value may be higher still.",
+    "size": "small",
+    "status": "new"
   }
 ]
