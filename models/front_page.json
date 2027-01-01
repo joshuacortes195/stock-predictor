@@ -1,7 +1,7 @@
 {
-  "made_on": "2026-12-26",
-  "as_of_date": "2026-12-24",
-  "total": 502,
+  "made_on": "2027-01-01",
+  "as_of_date": "2026-12-31",
+  "total": 503,
   "model": {
     "trained_through": "2026-11-20",
     "before_price_repair": true,
@@ -69,202 +69,106 @@
   },
   "top": [
     {
-      "ticker": "MTB",
-      "name": "M&T Bank",
+      "ticker": "NVDA",
+      "name": "Nvidia",
       "rank": 1,
       "percentile": 1.0,
-      "sector": "Financials",
+      "sector": "Information Technology",
       "reasons": [
         "did worse than most stocks over 3 months",
-        "did worse than most stocks over the last month",
-        "steadier price than most over 3 months"
+        "it's in the Information Technology sector",
+        "more dollars traded a day than most"
       ]
     },
     {
-      "ticker": "TROW",
-      "name": "T. Rowe Price",
+      "ticker": "KLAC",
+      "name": "KLA Corporation",
       "rank": 2,
       "percentile": 0.998,
+      "sector": "Information Technology",
+      "reasons": [
+        "did worse than most stocks over 3 months",
+        "it's in the Information Technology sector",
+        "did worse than most stocks over the last month"
+      ]
+    },
+    {
+      "ticker": "GLW",
+      "name": "Corning Inc.",
+      "rank": 3,
+      "percentile": 0.996,
+      "sector": "Information Technology",
+      "reasons": [
+        "did worse than most stocks over 3 months",
+        "it's in the Information Technology sector",
+        "did worse than most stocks over the last month"
+      ]
+    },
+    {
+      "ticker": "DECK",
+      "name": "Deckers Brands",
+      "rank": 4,
+      "percentile": 0.994,
+      "sector": "Consumer Discretionary",
+      "reasons": [
+        "did worse than most stocks this past week",
+        "lower against its 50 day average than most",
+        "did worse than most stocks over the last month"
+      ]
+    },
+    {
+      "ticker": "COIN",
+      "name": "Coinbase",
+      "rank": 5,
+      "percentile": 0.992,
       "sector": "Financials",
       "reasons": [
         "did worse than most stocks over 3 months",
         "did worse than most stocks this past week",
+        "lower against its 50 day average than most"
+      ]
+    },
+    {
+      "ticker": "NOW",
+      "name": "ServiceNow",
+      "rank": 6,
+      "percentile": 0.9901,
+      "sector": "Information Technology",
+      "reasons": [
+        "it's in the Information Technology sector",
+        "did worse than most stocks over 3 months",
         "did worse than most stocks over the last month"
       ]
     },
     {
       "ticker": "CDNS",
       "name": "Cadence Design Systems",
-      "rank": 3,
-      "percentile": 0.996,
-      "sector": "Information Technology",
-      "reasons": [
-        "it's in the Information Technology sector",
-        "did worse than most stocks this past week",
-        "did worse than most stocks over 3 months"
-      ]
-    },
-    {
-      "ticker": "KEY",
-      "name": "KeyCorp",
-      "rank": 4,
-      "percentile": 0.994,
-      "sector": "Financials",
-      "reasons": [
-        "did worse than most stocks over 3 months",
-        "did worse than most stocks over the last month",
-        "it's in the Financials sector"
-      ]
-    },
-    {
-      "ticker": "FICO",
-      "name": "Fair Isaac",
-      "rank": 5,
-      "percentile": 0.992,
-      "sector": "Information Technology",
-      "reasons": [
-        "did worse than most stocks over 3 months",
-        "did worse than most stocks this past week",
-        "it's in the Information Technology sector"
-      ]
-    },
-    {
-      "ticker": "DOW",
-      "name": "Dow Inc.",
-      "rank": 6,
-      "percentile": 0.99,
-      "sector": "Materials",
-      "reasons": [
-        "did worse than most stocks this past week",
-        "did worse than most stocks over the last month",
-        "moves less with the market than most"
-      ]
-    },
-    {
-      "ticker": "COF",
-      "name": "Capital One",
       "rank": 7,
-      "percentile": 0.988,
-      "sector": "Financials",
+      "percentile": 0.9881,
+      "sector": "Information Technology",
       "reasons": [
         "did worse than most stocks over 3 months",
-        "did worse than most stocks over the last month",
+        "it's in the Information Technology sector",
         "did worse than most stocks this past week"
       ]
     },
     {
-      "ticker": "NTRS",
-      "name": "Northern Trust",
+      "ticker": "TER",
+      "name": "Teradyne",
       "rank": 8,
       "percentile": 0.9861,
-      "sector": "Financials",
+      "sector": "Information Technology",
       "reasons": [
         "did worse than most stocks over 3 months",
-        "did worse than most stocks this past week",
+        "it's in the Information Technology sector",
         "did worse than most stocks over the last month"
       ]
     },
     {
-      "ticker": "NVR",
-      "name": "NVR, Inc.",
+      "ticker": "LRCX",
+      "name": "Lam Research",
       "rank": 9,
       "percentile": 0.9841,
-      "sector": "Consumer Discretionary",
-      "reasons": [
-        "did worse than most stocks this past week",
-        "did worse than most stocks over 3 months",
-        "did worse than most stocks over the last month"
-      ]
-    },
-    {
-      "ticker": "TFC",
-      "name": "Truist Financial",
-      "rank": 10,
-      "percentile": 0.9821,
-      "sector": "Financials",
-      "reasons": [
-        "did worse than most stocks over 3 months",
-        "did worse than most stocks over the last month",
-        "it's in the Financials sector"
-      ]
-    },
-    {
-      "ticker": "SYF",
-      "name": "Synchrony Financial",
-      "rank": 11,
-      "percentile": 0.9801,
-      "sector": "Financials",
-      "reasons": [
-        "did worse than most stocks over 3 months",
-        "did worse than most stocks over the last month",
-        "it's in the Financials sector"
-      ]
-    },
-    {
-      "ticker": "ROST",
-      "name": "Ross Stores",
-      "rank": 12,
-      "percentile": 0.9781,
-      "sector": "Consumer Discretionary",
-      "reasons": [
-        "did worse than most stocks this past week",
-        "did worse than most stocks over 3 months",
-        "did worse than most stocks over the last month"
-      ]
-    },
-    {
-      "ticker": "LYB",
-      "name": "LyondellBasell",
-      "rank": 13,
-      "percentile": 0.9761,
-      "sector": "Materials",
-      "reasons": [
-        "did worse than most stocks over 3 months",
-        "did worse than most stocks this past week",
-        "moves less with the market than most"
-      ]
-    },
-    {
-      "ticker": "FITB",
-      "name": "Fifth Third Bancorp",
-      "rank": 14,
-      "percentile": 0.9741,
-      "sector": "Financials",
-      "reasons": [
-        "did worse than most stocks over 3 months",
-        "did worse than most stocks over the last month",
-        "it's in the Financials sector"
-      ]
-    },
-    {
-      "ticker": "WY",
-      "name": "Weyerhaeuser",
-      "rank": 15,
-      "percentile": 0.9721,
-      "sector": "Real Estate",
-      "reasons": [
-        "did worse than most stocks this past week",
-        "did worse than most stocks over the last month",
-        "did worse than most stocks over 3 months"
-      ]
-    },
-    {
-      "ticker": "HBAN",
-      "name": "Huntington Bancshares",
-      "rank": 16,
-      "percentile": 0.9701,
-      "sector": "Financials",
-      "reasons": [
-        "did worse than most stocks over 3 months",
-        "did worse than most stocks over the last month",
-        "it's in the Financials sector"
-      ]
-    },
-    {
-      "ticker": "CRM",
-      "name": "Salesforce",
-      "rank": 17,
-      "percentile": 0.9681,
       "sector": "Information Technology",
       "reasons": [
         "did worse than most stocks over 3 months",
@@ -273,32 +177,128 @@
       ]
     },
     {
-      "ticker": "WYNN",
-      "name": "Wynn Resorts",
-      "rank": 18,
-      "percentile": 0.9661,
-      "sector": "Consumer Discretionary",
+      "ticker": "ON",
+      "name": "ON Semiconductor",
+      "rank": 10,
+      "percentile": 0.9821,
+      "sector": "Information Technology",
       "reasons": [
-        "did worse than most stocks this past week",
-        "did worse than most stocks over the last month",
-        "did worse than most stocks over 3 months"
+        "did worse than most stocks over 3 months",
+        "it's in the Information Technology sector",
+        "did worse than most stocks over the last month"
       ]
     },
     {
-      "ticker": "RF",
-      "name": "Regions Financial Corporation",
-      "rank": 19,
-      "percentile": 0.9641,
+      "ticker": "CIEN",
+      "name": "Ciena",
+      "rank": 11,
+      "percentile": 0.9801,
+      "sector": "Information Technology",
+      "reasons": [
+        "did worse than most stocks over 3 months",
+        "it's in the Information Technology sector",
+        "did worse than most stocks this past week"
+      ]
+    },
+    {
+      "ticker": "CARR",
+      "name": "Carrier Global",
+      "rank": 12,
+      "percentile": 0.9781,
+      "sector": "Industrials",
+      "reasons": [
+        "did worse than most stocks this past week",
+        "did worse than most stocks over the last month",
+        "lower against its 50 day average than most"
+      ]
+    },
+    {
+      "ticker": "WSM",
+      "name": "Williams-Sonoma, Inc.",
+      "rank": 13,
+      "percentile": 0.9761,
+      "sector": "Consumer Discretionary",
+      "reasons": [
+        "did worse than most stocks over 3 months",
+        "did worse than most stocks this past week",
+        "lower against its 50 day average than most"
+      ]
+    },
+    {
+      "ticker": "HOOD",
+      "name": "Robinhood Markets",
+      "rank": 14,
+      "percentile": 0.9742,
       "sector": "Financials",
       "reasons": [
         "did worse than most stocks over 3 months",
-        "did worse than most stocks over the last month",
-        "it's in the Financials sector"
+        "did worse than most stocks this past week",
+        "lower against its 50 day average than most"
       ]
     },
     {
       "ticker": "FSLR",
       "name": "First Solar",
+      "rank": 15,
+      "percentile": 0.9722,
+      "sector": "Information Technology",
+      "reasons": [
+        "it's in the Information Technology sector",
+        "did worse than most stocks over 3 months",
+        "lower against its 50 day average than most"
+      ]
+    },
+    {
+      "ticker": "INTC",
+      "name": "Intel",
+      "rank": 16,
+      "percentile": 0.9702,
+      "sector": "Information Technology",
+      "reasons": [
+        "did worse than most stocks over 3 months",
+        "did worse than most stocks over the last month",
+        "it's in the Information Technology sector"
+      ]
+    },
+    {
+      "ticker": "LEN",
+      "name": "Lennar",
+      "rank": 17,
+      "percentile": 0.9682,
+      "sector": "Consumer Discretionary",
+      "reasons": [
+        "did worse than most stocks over 3 months",
+        "did worse than most stocks this past week",
+        "lower against its 50 day average than most"
+      ]
+    },
+    {
+      "ticker": "NVR",
+      "name": "NVR, Inc.",
+      "rank": 18,
+      "percentile": 0.9662,
+      "sector": "Consumer Discretionary",
+      "reasons": [
+        "did worse than most stocks this past week",
+        "did worse than most stocks over 3 months",
+        "lower against its 50 day average than most"
+      ]
+    },
+    {
+      "ticker": "FICO",
+      "name": "Fair Isaac",
+      "rank": 19,
+      "percentile": 0.9642,
+      "sector": "Information Technology",
+      "reasons": [
+        "did worse than most stocks this past week",
+        "it's in the Information Technology sector",
+        "lower against its 50 day average than most"
+      ]
+    },
+    {
+      "ticker": "ORCL",
+      "name": "Oracle Corporation",
       "rank": 20,
       "percentile": 0.9622,
       "sector": "Information Technology",
@@ -787,6 +787,7 @@
     "VST",
     "VTR",
     "VTRS",
+    "VYLR",
     "VZ",
     "WAB",
     "WAT",
